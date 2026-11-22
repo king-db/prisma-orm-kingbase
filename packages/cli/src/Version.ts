@@ -36,8 +36,8 @@ export class Version implements Command {
 
   ${bold('Usage')}
 
-    ${dim('$')} prisma -v [options]
-    ${dim('$')} prisma version [options]
+    ${dim('$')} prisma-kb -v [options]
+    ${dim('$')} prisma-kb version [options]
 
   ${bold('Options')}
 

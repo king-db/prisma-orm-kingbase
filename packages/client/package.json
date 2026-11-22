@@ -270,10 +270,10 @@
     "zx": "7.2.3"
   },
   "peerDependencies": {
-    "prisma": "*"
+    "prisma-kb": "*"
   },
   "peerDependenciesMeta": {
-    "prisma": {
+    "prisma-kb": {
       "optional": true
     }
   },

@@ -17,7 +17,7 @@ void (async () => {
     return `${__dirname}/schema.sqlite.prisma`
   }
 
-  await $`pnpm install` // needs this for `pnpm prisma`
+  await $`pnpm install` // needs this for `pnpm prisma-kb`
 
   await $`pnpm list -r --depth -2` // print the versions of the dependencies installed
 
@@ -29,7 +29,7 @@ void (async () => {
 
     // Install deps & copy schema & generate Prisma Client
     await $`cp ${getSchemaFile(project)} ${projectDir}/schema.prisma`
-    await $`pnpm prisma generate --schema=${projectDir}/schema.prisma`
+    await $`pnpm prisma-kb generate --schema=${projectDir}/schema.prisma`
 
     // Delete existing output (if it exists)
     await $`rm -rf ${projectDir}/output`

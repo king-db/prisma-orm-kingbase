@@ -27,7 +27,7 @@ export class DebugInfo implements Command {
 
   ${bold('Usage')}
 
-    ${dim('$')} prisma debug [options]
+    ${dim('$')} prisma-kb debug [options]
 
   ${bold('Options')}
 
@@ -125,7 +125,7 @@ ${formatEnvValue('PRISMA_GENERATE_SKIP_AUTOINSTALL')}
 ${formatEnvValue('PRISMA_SKIP_POSTINSTALL_GENERATE')}
 ${formatEnvValue('PRISMA_GENERATE_IN_POSTINSTALL')}
 
-For "prisma generate"
+For "prisma-kb generate"
 ${formatEnvValue('PRISMA_GENERATE_DATAPROXY')}
 ${formatEnvValue('PRISMA_GENERATE_NO_ENGINE')}
 

@@ -12,7 +12,7 @@ ${process.platform === 'win32' ? '' : '🏋️  '}Manage your database schema an
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma db [command] [options]
+  ${dim('$')} prisma-kb db [command] [options]
 
 ${bold('Options')}
 
@@ -27,22 +27,21 @@ ${bold('Commands')}
 
 ${bold('Examples')}
 
-  Run \`prisma db pull\`
-  ${dim('$')} prisma db pull
+  Run \`prisma-kb db pull\`
+  ${dim('$')} prisma-kb db pull
 
-  Run \`prisma db push\`
-  ${dim('$')} prisma db push
+  Run \`prisma-kb db push\`
+  ${dim('$')} prisma-kb db push
 
-  Run \`prisma db seed\`
-  ${dim('$')} prisma db seed
+  Run \`prisma-kb db seed\`
+  ${dim('$')} prisma-kb db seed
 
-  Run \`prisma db execute\`
-  ${dim('$')} prisma db execute
+  Run \`prisma-kb db execute\`
+  ${dim('$')} prisma-kb db execute
 `)
 
   private constructor(private readonly cmds: Commands) {}
 
-  /* eslint-disable-next-line @typescript-eslint/require-await */
   public async parse(argv: string[]): Promise<string | Error> {
     const args = arg(argv, {
       '--help': Boolean,

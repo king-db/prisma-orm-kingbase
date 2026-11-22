@@ -20,7 +20,7 @@ export class DbPushIgnoreWarningsWithFlagError extends Error {
   constructor() {
     super(
       `Use the --accept-data-loss flag to ignore the data loss warnings like ${bold(
-        green(getCommandWithExecutor('prisma db push --accept-data-loss')),
+        green(getCommandWithExecutor('prisma-kb db push --accept-data-loss')),
       )}`,
     )
   }
@@ -31,7 +31,7 @@ export class MigrateNeedsForceError extends Error {
   constructor(subcommand: string) {
     super(
       `Use the --force flag to use the ${subcommand} command in an unattended environment like ${bold(
-        green(getCommandWithExecutor(`prisma migrate ${subcommand} --force`)),
+        green(getCommandWithExecutor(`prisma-kb migrate ${subcommand} --force`)),
       )}`,
     )
   }
@@ -55,8 +55,8 @@ export class MigrateDevEnvNonInteractiveError extends Error {
     super(
       `Prisma Migrate has detected that the environment is non-interactive, which is not supported.
 
-\`prisma migrate dev\` is an interactive command designed to create new migrations and evolve the database in development.
-To apply existing migrations in deployments, use ${bold(green(`prisma migrate deploy`))}.
+\`prisma-kb migrate dev\` is an interactive command designed to create new migrations and evolve the database in development.
+To apply existing migrations in deployments, use ${bold(green(`prisma-kb migrate deploy`))}.
 See ${link('https://www.prisma.io/docs/reference/api-reference/command-reference#migrate-deploy')}`,
     )
   }
@@ -67,7 +67,7 @@ export class DbDropNeedsForceError extends Error {
   constructor(subcommand: string) {
     super(
       `Use the --force flag to use the ${subcommand} command in an unattended environment like ${bold(
-        green(getCommandWithExecutor(`prisma db ${subcommand} --force --preview-feature`)),
+        green(getCommandWithExecutor(`prisma-kb db ${subcommand} --force --preview-feature`)),
       )}`,
     )
   }

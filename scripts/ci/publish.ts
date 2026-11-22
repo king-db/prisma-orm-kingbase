@@ -836,9 +836,9 @@ async function publishPackages(
       // set the version in package.json for current package
       await writeVersion(pkgDir, newVersion, dryRun)
 
-      // For package `prisma`, get latest commit hash (that is being released)
+      // For package `prisma-kb`, get latest commit hash (that is being released)
       // and put into `prisma.prismaCommit` in `package.json` before publishing
-      if (pkgName === 'prisma') {
+      if (pkgName === 'prisma-kb') {
         const latestCommitHash = await getLatestCommitHash('.')
         await writeToPkgJson(pkgDir, (pkg) => {
           pkg.prisma.prismaCommit = latestCommitHash
@@ -991,7 +991,7 @@ async function sendSlackMessage({ version, enginesCommitInfo, prismaCommitInfo, 
   }
 
   await webhook.send(
-    `${dryRunStr}<https://www.npmjs.com/package/prisma/v/${version}|prisma@${version}> has just been released. Install via \`npm i -g prisma@${version}\` or \`npx prisma@${version}\`
+    `${dryRunStr}<https://www.npmjs.com/package/prisma-kb/v/${version}|prisma-kb@${version}> has just been released. Install via \`npm i -g prisma-kb@${version}\` or \`npx prisma-kb@${version}\`
 What's shipped:
 \`prisma/prisma\`
 <https://github.com/prisma/prisma/commit/${prismaCommitInfo.hash}|${

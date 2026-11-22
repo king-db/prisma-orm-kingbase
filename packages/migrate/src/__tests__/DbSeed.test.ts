@@ -59,7 +59,7 @@ describe('seed', () => {
     await expect(result).rejects.toMatchInlineSnapshot(`
       "unknown or unexpected option: --my-custom-arg-from-cli
       Did you mean to pass these as arguments to your seed script? If so, add a -- separator before them:
-      $ prisma db seed -- --arg1 value1 --arg2 value2"
+      $ prisma-kb db seed -- --arg1 value1 --arg2 value2"
     `)
 
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)

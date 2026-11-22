@@ -383,7 +383,7 @@ describe.each([
     expect(schema).toContain('@default(autoincrement())')
     expect(schema).not.toContain('Accelerate')
     expect(env).toContain(`DATABASE_URL="${provider}://johndoe:randompassword@localhost:${port}/mydb?schema=public"`)
-    expect(result.stdout).toContain('prisma generate')
+    expect(result.stdout).toContain('prisma-kb generate')
     expect(result.stdout).not.toContain('global caching')
   })
 })

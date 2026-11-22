@@ -57,7 +57,7 @@ export async function prismaClientResolver(baseDir: string, version?: string) {
       )
     }
 
-    const prismaCliDir = await resolvePkg('prisma', { basedir: baseDir })
+    const prismaCliDir = await resolvePkg('prisma-kb', { basedir: baseDir })
 
     // Automatically installing the packages with Yarn on Windows won't work because
     // Yarn will try to unlink the Query Engine DLL, which is currently being used.
@@ -67,18 +67,18 @@ export async function prismaClientResolver(baseDir: string, version?: string) {
       const missingCli = (s: string) => (prismaCliDir === undefined ? s : '')
 
       throw new Error(
-        `Could not resolve ${missingCli(`${bold('prisma')} and `)}${bold(
+        `Could not resolve ${missingCli(`${bold('prisma-kb')} and `)}${bold(
           '@prisma/client',
         )} in the current project. Please install ${hasCli('it')}${missingCli('them')} with ${missingCli(
-          `${bold(green(`${await getPackageCmd(baseDir, 'add', 'prisma', '-D')}`))} and `,
+          `${bold(green(`${await getPackageCmd(baseDir, 'add', 'prisma-kb', '-D')}`))} and `,
         )}${bold(green(`${await getPackageCmd(baseDir, 'add', '@prisma/client')}`))}, and rerun ${bold(
-          await getPackageCmd(baseDir, 'execute', 'prisma generate'),
+          await getPackageCmd(baseDir, 'execute', 'prisma-kb generate'),
         )} 🙏.`,
       )
     }
 
     if (!prismaCliDir) {
-      await runPackageCmd(projectRoot, 'add', `prisma@${version ?? 'latest'}`, '-D', '--silent')
+      await runPackageCmd(projectRoot, 'add', `prisma-kb@${version ?? 'latest'}`, '-D', '--silent')
     }
 
     await runPackageCmd(projectRoot, 'add', `@prisma/client@${version ?? 'latest'}`, '--silent')
@@ -91,12 +91,12 @@ export async function prismaClientResolver(baseDir: string, version?: string) {
         `Could not resolve @prisma/client despite the installation that we just tried.
 Please try to install it by hand with ${bold(
           green(`${await getPackageCmd(baseDir, 'add', '@prisma/client')}`),
-        )} and rerun ${bold(await getPackageCmd(baseDir, 'execute', 'prisma generate'))} 🙏.`,
+        )} and rerun ${bold(await getPackageCmd(baseDir, 'execute', 'prisma-kb generate'))} 🙏.`,
       )
     }
 
     console.info(
-      `\n✔ Installed the ${bold(green('@prisma/client'))} and ${bold(green('prisma'))} packages in your project`,
+      `\n✔ Installed the ${bold(green('@prisma/client'))} and ${bold(green('prisma-kb'))} packages in your project`,
     )
   }
 
@@ -104,7 +104,7 @@ Please try to install it by hand with ${bold(
     throw new Error(
       `Could not resolve @prisma/client.
 Please try to install it with ${bold(green('npm install @prisma/client'))} and rerun ${bold(
-        await getPackageCmd(baseDir, 'execute', 'prisma generate'),
+        await getPackageCmd(baseDir, 'execute', 'prisma-kb generate'),
       )} 🙏.`,
     )
   }

@@ -199,7 +199,7 @@ describe('postgresql', () => {
     const result = MigrateDeploy.new().parse([])
     await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
       "
-      Using an Accelerate URL is not supported for this CLI command prisma migrate deploy yet.
+      Using an Accelerate URL is not supported for this CLI command prisma-kb migrate deploy yet.
       Please use a direct connection to your database via the datasource \`directUrl\` setting.
 
       More information about this limitation: https://pris.ly/d/accelerate-limitations

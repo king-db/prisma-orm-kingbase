@@ -360,7 +360,7 @@ describe('format', () => {
   it('check should fail on unformatted code', async () => {
     ctx.fixture('example-project/prisma-unformatted')
     await expect(Format.new().parse(['--schema=unformatted.prisma', '--check'])).resolves.toMatchInlineSnapshot(
-      `"! There are unformatted files. Run prisma format to format them."`,
+      `"! There are unformatted files. Run prisma-kb format to format them."`,
     )
   })
 })

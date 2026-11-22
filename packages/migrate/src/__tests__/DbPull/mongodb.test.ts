@@ -1,5 +1,4 @@
 // describeIf is making eslint unhappy about the test names
-/* eslint-disable jest/no-identical-title */
 
 import { jestConsoleContext, jestContext } from '@prisma/get-platform'
 
@@ -65,7 +64,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
         - Composite type: "UsersHobbies", field: "numberOrString2", chosen data type: "Json"
         - Composite type: "UsersHobbiesObjects", field: "numberOrString3", chosen data type: "Json"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
@@ -97,7 +96,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
         - Composite type: "UsersHobbies", field: "numberOrString2", chosen data type: "Json"
         - Composite type: "UsersHobbiesObjects", field: "numberOrString3", chosen data type: "Json"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
@@ -273,7 +272,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
         - Composite type: "UsersHobbies", field: "numberOrString2", chosen data type: "Json"
         - Composite type: "UsersHobbiesObjects", field: "numberOrString3", chosen data type: "Json"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
@@ -382,7 +381,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
         - Composite type: "UsersHobbies", field: "numberOrString2", chosen data type: "Json"
         - Composite type: "UsersHobbiesObjects", field: "numberOrString3", chosen data type: "Json"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
@@ -414,7 +413,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
         - Composite type: "UsersHobbies", field: "numberOrString2", chosen data type: "Json"
         - Composite type: "UsersHobbiesObjects", field: "numberOrString3", chosen data type: "Json"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
@@ -426,7 +425,7 @@ describeIf(!process.env.TEST_SKIP_MONGODB)('MongoDB', () => {
     const result = introspect.parse([])
     await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
       "Iterating on one schema using re-introspection with db pull is currently not supported with MongoDB provider.
-      You can explicitly ignore and override your current local schema file with prisma db pull --force
+      You can explicitly ignore and override your current local schema file with prisma-kb db pull --force
       Some information will be lost (relations, comments, mapped fields, @ignore...), follow https://github.com/prisma/prisma/issues/9585 for more info."
     `)
 

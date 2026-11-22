@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`version basic version (Node-API) 1`] = `
-"prisma                  : 0.0.0
+"prisma-kb               : 0.0.0
 @prisma/client          : Not found
 Computed binaryTarget   : TEST_PLATFORM
 Operating System        : OS
@@ -15,7 +15,7 @@ Studio                  : STUDIO_VERSION"
 `;
 
 exports[`version basic version 1`] = `
-"prisma                : 0.0.0
+"prisma-kb             : 0.0.0
 @prisma/client        : Not found
 Computed binaryTarget : TEST_PLATFORM
 Operating System      : OS
@@ -29,7 +29,7 @@ Studio                : STUDIO_VERSION"
 `;
 
 exports[`version version with custom binaries (Node-API) 1`] = `
-"prisma                  : 0.0.0
+"prisma-kb               : 0.0.0
 @prisma/client          : Not found
 Computed binaryTarget   : TEST_PLATFORM
 Operating System        : OS
@@ -43,7 +43,7 @@ Studio                  : STUDIO_VERSION"
 `;
 
 exports[`version version with custom binaries 1`] = `
-"prisma                : 0.0.0
+"prisma-kb             : 0.0.0
 @prisma/client        : Not found
 Computed binaryTarget : TEST_PLATFORM
 Operating System      : OS

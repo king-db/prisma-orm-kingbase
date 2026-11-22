@@ -1,5 +1,4 @@
 // describeIf is making eslint unhappy about the test names
-/* eslint-disable jest/no-identical-title */
 
 import { jestConsoleContext, jestContext } from '@prisma/get-platform'
 import { getSchema, pathToPosix, toSchemasContainer } from '@prisma/internals'
@@ -260,7 +259,7 @@ describe('postgresql-views', () => {
           - "simpleuser"
           - "workers"
 
-        Run prisma generate to generate Prisma Client.
+        Run prisma-kb generate to generate Prisma Client.
 
         Prisma schema loaded from schema.prisma
 
@@ -272,7 +271,7 @@ describe('postgresql-views', () => {
 
         ✔ Introspected 2 models and wrote them into schema.prisma in XXXms
               
-        Run prisma generate to generate Prisma Client.
+        Run prisma-kb generate to generate Prisma Client.
         "
       `)
     })
@@ -322,7 +321,7 @@ describe('postgresql-views', () => {
           - "simpleuser"
           - "workers"
 
-        Run prisma generate to generate Prisma Client.
+        Run prisma-kb generate to generate Prisma Client.
         "
       `)
     })
@@ -496,7 +495,7 @@ describe('postgresql-views', () => {
 
         ✔ Introspected 2 models and wrote them into schema.prisma in XXXms
               
-        Run prisma generate to generate Prisma Client.
+        Run prisma-kb generate to generate Prisma Client.
         "
       `)
       expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)

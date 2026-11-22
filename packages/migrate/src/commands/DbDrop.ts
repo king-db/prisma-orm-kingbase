@@ -35,7 +35,7 @@ ${dim('When using any of the subcommands below you need to explicitly opt-in via
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma db drop [options] --preview-feature
+  ${dim('$')} prisma-kb db drop [options] --preview-feature
 
 ${bold('Options')}
 
@@ -46,13 +46,13 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Drop the database
-  ${dim('$')} prisma db drop --preview-feature
+  ${dim('$')} prisma-kb db drop --preview-feature
 
   Specify a schema
-  ${dim('$')} prisma db drop --preview-feature --schema=./schema.prisma
+  ${dim('$')} prisma-kb db drop --preview-feature --schema=./schema.prisma
 
   Use --force to skip the confirmation prompt
-  ${dim('$')} prisma db drop --preview-feature --force
+  ${dim('$')} prisma-kb db drop --preview-feature --force
 `)
 
   public async parse(argv: string[]): Promise<string | Error> {

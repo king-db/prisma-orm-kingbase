@@ -27,7 +27,7 @@ const debug = Debug('prisma:migrate:diff')
 const helpOptions = format(
   `${bold('Usage')}
 
-  ${dim('$')} prisma migrate diff [options]
+  ${dim('$')} prisma-kb migrate diff [options]
 
 ${bold('Options')}
 
@@ -72,8 +72,8 @@ ${
   process.platform === 'win32' ? '' : '🔍 '
 }Compares the database schema from two arbitrary sources, and outputs the differences either as a human-readable summary (by default) or an executable script.
 
-${green(`prisma migrate diff`)} is a read-only command that does not write to your datasource(s).
-${green(`prisma db execute`)} can be used to execute its ${green(`--script`)} output.
+${green(`prisma-kb migrate diff`)} is a read-only command that does not write to your datasource(s).
+${green(`prisma-kb db execute`)} can be used to execute its ${green(`--script`)} output.
 
 The command takes a source ${green(`--from-...`)} and a destination ${green(`--to-...`)}.
 The source and destination must use the same provider,
@@ -90,13 +90,13 @@ ${bold('Examples')}
  
   From database to database as summary
     e.g. compare two live databases
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --from-url "$DATABASE_URL" \\
     --to-url "postgresql://login:password@localhost:5432/db2"
   
   From a live database to a Prisma datamodel
     e.g. roll forward after a migration failed in the middle
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --shadow-database-url "$SHADOW_DB" \\
     --from-url "$PROD_DB" \\
     --to-schema-datamodel=next_datamodel.prisma \\
@@ -104,40 +104,40 @@ ${bold('Examples')}
   
   From a live database to a datamodel 
     e.g. roll backward after a migration failed in the middle
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --shadow-database-url "$SHADOW_DB" \\
     --from-url "$PROD_DB" \\
     --to-schema-datamodel=previous_datamodel.prisma \\
     --script
 
   From a local D1 database to a datamodel
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --from-local-d1 \\
     --to-schema-datamodel=./prisma/schema.prisma \\
     --script
 
   From a Prisma datamodel to a local D1 database
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --from-schema-datamodel=./prisma/schema.prisma \\
     --to-local-d1 \\
     --script
   
   From a Prisma Migrate \`migrations\` directory to another database
     e.g. generate a migration for a hotfix already applied on production
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --shadow-database-url "$SHADOW_DB" \\
     --from-migrations ./migrations \\
     --to-url "$PROD_DB" \\
     --script
 
-  Execute the --script output with \`prisma db execute\` using bash pipe \`|\`
-  ${dim('$')} prisma migrate diff \\
+  Execute the --script output with \`prisma-kb db execute\` using bash pipe \`|\`
+  ${dim('$')} prisma-kb migrate diff \\
     --from-[...] \\
     --to-[...] \\
-    --script | prisma db execute --stdin --url="$DATABASE_URL"
+    --script | prisma-kb db execute --stdin --url="$DATABASE_URL"
 
   Detect if both sources are in sync, it will exit with exit code 2 if changes are detected
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --exit-code \\
     --from-[...] \\
     --to-[...]

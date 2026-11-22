@@ -11,7 +11,7 @@ export function printUpdateMessage(checkResult: { status: 'ok'; data: Check.Resp
   const currentVersionInstalled = checkResult.data.previous_version
   const latestVersionAvailable = checkResult.data.current_version
 
-  const prismaCLICommand = makeInstallCommand(checkResult.data.package, checkResult.data.release_tag)
+  const prismaCLICommand = makeInstallCommand('prisma-kb', checkResult.data.release_tag)
   const prismaClientCommand = makeInstallCommand('@prisma/client', checkResult.data.release_tag, {
     canBeGlobal: false,
     canBeDev: false,

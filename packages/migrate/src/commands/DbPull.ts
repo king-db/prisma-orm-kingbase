@@ -50,7 +50,7 @@ Pull the state from the database to the Prisma schema using introspection
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma db pull [flags/options]
+  ${dim('$')} prisma-kb db pull [flags/options]
 
 ${bold('Flags')}
 
@@ -68,19 +68,19 @@ ${bold('Options')}
 ${bold('Examples')}
 
 With an existing Prisma schema
-  ${dim('$')} prisma db pull
+  ${dim('$')} prisma-kb db pull
 
 Or specify a Prisma schema path
-  ${dim('$')} prisma db pull --schema=./schema.prisma
+  ${dim('$')} prisma-kb db pull --schema=./schema.prisma
 
 Instead of saving the result to the filesystem, you can also print it to stdout
-  ${dim('$')} prisma db pull --print
+  ${dim('$')} prisma-kb db pull --print
 
 Overwrite the current schema with the introspected schema instead of enriching it
-  ${dim('$')} prisma db pull --force
+  ${dim('$')} prisma-kb db pull --force
 
 Set composite types introspection depth to 2 levels
-  ${dim('$')} prisma db pull --composite-type-depth=2
+  ${dim('$')} prisma-kb db pull --composite-type-depth=2
 
 `)
 
@@ -290,7 +290,7 @@ ${this.urlToDatasource(`file:${pathToSQLiteFile}`, 'sqlite')}`
       if (isReintrospection && !args['--force'] && firstDatasource?.provider === 'mongodb') {
         throw new Error(`Iterating on one schema using re-introspection with db pull is currently not supported with MongoDB provider.
 You can explicitly ignore and override your current local schema file with ${green(
-          getCommandWithExecutor('prisma db pull --force'),
+          getCommandWithExecutor('prisma-kb db pull --force'),
         )}
 Some information will be lost (relations, comments, mapped fields, @ignore...), follow ${link(
           'https://github.com/prisma/prisma/issues/9585',
@@ -335,10 +335,10 @@ Some information will be lost (relations, comments, mapped fields, @ignore...), 
         /* P4001: The introspected database was empty */
         throw new Error(`\n${red(bold(`${e.code} `))}${red('The introspected database was empty:')}
 
-${bold('prisma db pull')} could not create any models in your ${bold(
+${bold('prisma-kb db pull')} could not create any models in your ${bold(
           'schema.prisma',
         )} file and you will not be able to generate Prisma Client with the ${bold(
-          getCommandWithExecutor('prisma generate'),
+          getCommandWithExecutor('prisma-kb generate'),
         )} command.
 
 ${bold('To fix this, you have two options:')}
@@ -348,16 +348,16 @@ ${bold('To fix this, you have two options:')}
           'schema.prisma',
         )} points to a database that is not empty (it must contain at least one table).
 
-Then you can run ${green(getCommandWithExecutor('prisma db pull'))} again. 
+Then you can run ${green(getCommandWithExecutor('prisma-kb db pull'))} again.
 `)
       } else if (e.code === 'P1003') {
         /* P1003: Database does not exist */
         throw new Error(`\n${red(bold(`${e.code} `))}${red('The introspected database does not exist:')}
 
-${bold('prisma db pull')} could not create any models in your ${bold(
+${bold('prisma-kb db pull')} could not create any models in your ${bold(
           'schema.prisma',
         )} file and you will not be able to generate Prisma Client with the ${bold(
-          getCommandWithExecutor('prisma generate'),
+          getCommandWithExecutor('prisma-kb generate'),
         )} command.
 
 ${bold('To fix this, you have two options:')}
@@ -367,7 +367,7 @@ ${bold('To fix this, you have two options:')}
           'schema.prisma',
         )} points to an existing database.
 
-Then you can run ${green(getCommandWithExecutor('prisma db pull'))} again. 
+Then you can run ${green(getCommandWithExecutor('prisma-kb db pull'))} again.
 `)
       } else if (e.code === 'P1012') {
         /* P1012: Schema parsing error */
@@ -382,7 +382,7 @@ Then you can run ${green(getCommandWithExecutor('prisma db pull'))} again.
 Introspection failed as your current Prisma schema file is invalid
 
 Please fix your current schema manually (using either ${green(
-          getCommandWithExecutor('prisma validate'),
+          getCommandWithExecutor('prisma-kb validate'),
         )} or the Prisma VS Code extension to understand what's broken and confirm you fixed it), and then run this command again.
 Or run this command with the ${green(
           '--force',
@@ -430,7 +430,7 @@ Or run this command with the ${green(
         path.relative(process.cwd(), schemaPath),
       )} in ${bold(formatms(Math.round(performance.now()) - before))}
       ${yellow(introspectionWarningsMessage)}
-${`Run ${green(getCommandWithExecutor('prisma generate'))} to generate Prisma Client.`}${renderValidationWarning}`)
+${`Run ${green(getCommandWithExecutor('prisma-kb generate'))} to generate Prisma Client.`}${renderValidationWarning}`)
     }
 
     return ''

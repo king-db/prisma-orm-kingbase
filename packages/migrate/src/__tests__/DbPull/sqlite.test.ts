@@ -64,7 +64,7 @@ describe('D1', () => {
 
       ✔ Introspected 2 models and wrote them into prisma/schema.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       Without the driverAdapters preview feature, the schema introspected via the --local-d1 flag will not work with @prisma/client.
       "
     `)
@@ -141,7 +141,7 @@ describe('common/sqlite', () => {
 
       ✔ Introspected 3 models and wrote them into schema.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
   })
@@ -163,7 +163,7 @@ describe('common/sqlite', () => {
 
       ✔ Introspected 3 models and wrote them into schema.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
   })
@@ -243,7 +243,7 @@ describe('common/sqlite', () => {
         - "AwesomeProfile"
         - "AwesomeUser"
 
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
 
@@ -329,7 +329,7 @@ describe('common/sqlite', () => {
 
       ✔ Introspected 3 models and wrote them into prisma/schema.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
   })
@@ -341,14 +341,14 @@ describe('common/sqlite', () => {
       "
       P1003 The introspected database does not exist:
 
-      prisma db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma generate command.
+      prisma-kb db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma-kb generate command.
 
       To fix this, you have two options:
 
       - manually create a database.
       - make sure the database connection URL inside the datasource block in schema.prisma points to an existing database.
 
-      Then you can run prisma db pull again. 
+      Then you can run prisma-kb db pull again.
       "
     `)
 
@@ -374,14 +374,14 @@ describe('common/sqlite', () => {
       "
       P4001 The introspected database was empty:
 
-      prisma db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma generate command.
+      prisma-kb db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma-kb generate command.
 
       To fix this, you have two options:
 
       - manually create a table in your database.
       - make sure the database connection URL inside the datasource block in schema.prisma points to a database that is not empty (it must contain at least one table).
 
-      Then you can run prisma db pull again. 
+      Then you can run prisma-kb db pull again.
       "
     `)
 
@@ -427,7 +427,7 @@ describe('common/sqlite', () => {
 
       Introspection failed as your current Prisma schema file is invalid
 
-      Please fix your current schema manually (using either prisma validate or the Prisma VS Code extension to understand what's broken and confirm you fixed it), and then run this command again.
+      Please fix your current schema manually (using either prisma-kb validate or the Prisma VS Code extension to understand what's broken and confirm you fixed it), and then run this command again.
       Or run this command with the --force flag to ignore your current schema and overwrite it. All local modifications will be lost.
       "
     `)
@@ -461,7 +461,7 @@ describe('common/sqlite', () => {
       - Introspecting based on datasource defined in prisma/invalid.prisma
       ✔ Introspected 3 models and wrote them into prisma/invalid.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
 

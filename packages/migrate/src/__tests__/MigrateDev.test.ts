@@ -142,8 +142,8 @@ describe('common', () => {
     await expect(result).rejects.toMatchInlineSnapshot(`
       "Prisma Migrate has detected that the environment is non-interactive, which is not supported.
 
-      \`prisma migrate dev\` is an interactive command designed to create new migrations and evolve the database in development.
-      To apply existing migrations in deployments, use prisma migrate deploy.
+      \`prisma-kb migrate dev\` is an interactive command designed to create new migrations and evolve the database in development.
+      To apply existing migrations in deployments, use prisma-kb migrate deploy.
       See https://www.prisma.io/docs/reference/api-reference/command-reference#migrate-deploy"
     `)
   })
@@ -316,7 +316,7 @@ describe('sqlite', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_some_draft
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])
@@ -358,7 +358,7 @@ describe('sqlite', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_some_empty_draft
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     expect((fs.list('prisma/migrations')?.length || 0) > 0).toMatchInlineSnapshot(`true`)
@@ -381,7 +381,7 @@ describe('sqlite', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_first
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])
@@ -700,8 +700,8 @@ describe('sqlite', () => {
 
         • Step 0 Made the column \`fullname\` on table \`Blog\` required, but there are 1 existing NULL values.
 
-      You can use prisma migrate dev --create-only to create the migration file, and manually modify it to address the underlying issue(s).
-      Then run prisma migrate dev to apply it and verify it works.
+      You can use prisma-kb migrate dev --create-only to create the migration file, and manually modify it to address the underlying issue(s).
+      Then run prisma-kb migrate dev to apply it and verify it works.
       "
     `)
     expect(captureStdout.getCapturedText().join('')).toMatchInlineSnapshot(`
@@ -720,7 +720,7 @@ describe('sqlite', () => {
     await expect(result).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
     expect(captureStdout.getCapturedText().join('')).toMatchInlineSnapshot(`
       "Prisma schema loaded from prisma/schema.prisma
@@ -1095,7 +1095,7 @@ describe('postgresql', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_first
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])
@@ -1370,7 +1370,7 @@ describeIf(!process.env.TEST_SKIP_COCKROACHDB)('cockroachdb', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_first
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])
@@ -1577,7 +1577,7 @@ describe('mysql', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_first
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])
@@ -1789,7 +1789,7 @@ describeIf(!process.env.TEST_SKIP_MSSQL)('SQL Server', () => {
     await expect(draftResult).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_first
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
 
     const applyResult = MigrateDev.new().parse([])

@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
-  "name": "prisma",
-  "description": "Prisma is an open-source database toolkit. It includes a JavaScript/TypeScript ORM for Node.js, migrations and a modern GUI to view and edit the data in your database. You can use Prisma in new projects or add it to an existing one.",
+  "name": "prisma-kb",
+  "description": "Prisma v5 CLI distribution with Kingbase MySQL and Kingbase Oracle support.",
   "keywords": [
     "CLI",
     "ORM",
@@ -66,7 +66,7 @@
     ]
   },
   "bin": {
-    "prisma": "build/index.js"
+    "prisma-kb": "build/index.js"
   },
   "devDependencies": {
     "@prisma/client": "workspace:*",
@@ -125,7 +125,8 @@
     "test:platform": "dotenv -e ../../.db.env -- tsx helpers/run-tests.ts src/platform",
     "tsc": "tsc -d -p tsconfig.build.json",
     "preinstall": "node scripts/preinstall-entry.js",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "prisma-kb": "tsx src/bin.ts"
   },
   "dependencies": {
     "@prisma/engines": "workspace:*"

@@ -370,7 +370,7 @@ importers:
       pg:
         specifier: 8.11.5
         version: 8.11.5
-      prisma:
+      prisma-kb:
         specifier: workspace:*
         version: link:../cli
       wrangler:

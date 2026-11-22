@@ -29,7 +29,7 @@ Validate a Prisma schema.
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma validate [options]
+  ${dim('$')} prisma-kb validate [options]
 
 ${bold('Options')}
 
@@ -39,10 +39,10 @@ ${bold('Options')}
 ${bold('Examples')}
 
   With an existing Prisma schema
-    ${dim('$')} prisma validate
+    ${dim('$')} prisma-kb validate
 
   Or specify a Prisma schema path
-    ${dim('$')} prisma validate --schema=./schema.prisma
+    ${dim('$')} prisma-kb validate --schema=./schema.prisma
 
 `)
 

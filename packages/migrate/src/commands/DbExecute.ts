@@ -22,7 +22,7 @@ import type { EngineArgs } from '../types'
 const helpOptions = format(
   `${bold('Usage')}
 
-${dim('$')} prisma db execute [options]
+${dim('$')} prisma-kb db execute [options]
 
 ${bold('Options')}
 
@@ -64,19 +64,19 @@ ${helpOptions}
 ${bold('Examples')}
  
   Execute the content of a SQL script file to the datasource URL taken from the schema
-  ${dim('$')} prisma db execute
+  ${dim('$')} prisma-kb db execute
     --file ./script.sql \\
     --schema schema.prisma
 
   Execute the SQL script from stdin to the datasource URL specified via the \`DATABASE_URL\` environment variable
   ${dim('$')} echo 'TRUNCATE TABLE dev;' | \\
-    prisma db execute \\
+    prisma-kb db execute \\
     --stdin \\
     --url="$DATABASE_URL"
 
   Like previous example, but exposing the datasource url credentials to your terminal history
   ${dim('$')} echo 'TRUNCATE TABLE dev;' | \\
-    prisma db execute \\
+    prisma-kb db execute \\
     --stdin \\
     --url="mysql://root:root@localhost/mydb"
 `)
@@ -112,12 +112,12 @@ ${bold('Examples')}
     if (args['--stdin'] && args['--file']) {
       throw new Error(
         `--stdin and --file cannot be used at the same time. Only 1 must be provided. 
-See \`${green(getCommandWithExecutor('prisma db execute -h'))}\``,
+See \`${green(getCommandWithExecutor('prisma-kb db execute -h'))}\``,
       )
     } else if (!args['--stdin'] && !args['--file']) {
       throw new Error(
         `Either --stdin or --file must be provided.
-See \`${green(getCommandWithExecutor('prisma db execute -h'))}\``,
+See \`${green(getCommandWithExecutor('prisma-kb db execute -h'))}\``,
       )
     }
 
@@ -125,12 +125,12 @@ See \`${green(getCommandWithExecutor('prisma db execute -h'))}\``,
     if (args['--url'] && args['--schema']) {
       throw new Error(
         `--url and --schema cannot be used at the same time. Only 1 must be provided.
-See \`${green(getCommandWithExecutor('prisma db execute -h'))}\``,
+See \`${green(getCommandWithExecutor('prisma-kb db execute -h'))}\``,
       )
     } else if (!args['--url'] && !args['--schema']) {
       throw new Error(
         `Either --url or --schema must be provided.
-See \`${green(getCommandWithExecutor('prisma db execute -h'))}\``,
+See \`${green(getCommandWithExecutor('prisma-kb db execute -h'))}\``,
       )
     }
 

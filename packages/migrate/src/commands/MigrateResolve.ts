@@ -27,13 +27,13 @@ Resolve issues with database migrations in deployment databases:
 - baseline databases when starting to use Prisma Migrate on existing databases
 - reconcile hotfixes done manually on databases with your migration history
 
-Run "prisma migrate status" to identify if you need to use resolve.
+Run "prisma-kb migrate status" to identify if you need to use resolve.
 
 Read more about resolving migration history issues: ${link('https://pris.ly/d/migrate-resolve')}
  
 ${bold('Usage')}
 
-  ${dim('$')} prisma migrate resolve [options]
+  ${dim('$')} prisma-kb migrate resolve [options]
   
 ${bold('Options')}
 
@@ -45,13 +45,13 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Update migrations table, recording a specific migration as applied 
-  ${dim('$')} prisma migrate resolve --applied 20201231000000_add_users_table
+  ${dim('$')} prisma-kb migrate resolve --applied 20201231000000_add_users_table
 
   Update migrations table, recording a specific migration as rolled back
-  ${dim('$')} prisma migrate resolve --rolled-back 20201231000000_add_users_table
+  ${dim('$')} prisma-kb migrate resolve --rolled-back 20201231000000_add_users_table
 
   Specify a schema
-  ${dim('$')} prisma migrate resolve --rolled-back 20201231000000_add_users_table --schema=./schema.prisma
+  ${dim('$')} prisma-kb migrate resolve --rolled-back 20201231000000_add_users_table --schema=./schema.prisma
 `)
 
   public async parse(argv: string[]): Promise<string | Error> {
@@ -88,8 +88,8 @@ ${bold('Examples')}
     if (!args['--applied'] && !args['--rolled-back']) {
       throw new Error(
         `--applied or --rolled-back must be part of the command like:
-${bold(green(getCommandWithExecutor('prisma migrate resolve --applied 20201231000000_example')))}
-${bold(green(getCommandWithExecutor('prisma migrate resolve --rolled-back 20201231000000_example')))}`,
+${bold(green(getCommandWithExecutor('prisma-kb migrate resolve --applied 20201231000000_example')))}
+${bold(green(getCommandWithExecutor('prisma-kb migrate resolve --rolled-back 20201231000000_example')))}`,
       )
     }
     // if both are defined
@@ -101,7 +101,7 @@ ${bold(green(getCommandWithExecutor('prisma migrate resolve --rolled-back 202012
       if (typeof args['--applied'] !== 'string' || args['--applied'].length === 0) {
         throw new Error(
           `--applied value must be a string like ${bold(
-            green(getCommandWithExecutor('prisma migrate resolve --applied 20201231000000_example')),
+            green(getCommandWithExecutor('prisma-kb migrate resolve --applied 20201231000000_example')),
           )}`,
         )
       }
@@ -123,7 +123,7 @@ ${bold(green(getCommandWithExecutor('prisma migrate resolve --rolled-back 202012
       if (typeof args['--rolled-back'] !== 'string' || args['--rolled-back'].length === 0) {
         throw new Error(
           `--rolled-back value must be a string like ${bold(
-            green(getCommandWithExecutor('prisma migrate resolve --rolled-back 20201231000000_example')),
+            green(getCommandWithExecutor('prisma-kb migrate resolve --rolled-back 20201231000000_example')),
           )}`,
         )
       }

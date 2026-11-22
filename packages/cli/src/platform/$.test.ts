@@ -38,7 +38,7 @@ describe('--early-access flag', () => {
       "
       Usage
 
-        $ prisma platform [command] [options]
+        $ prisma-kb platform [command] [options]
 
       Commands
 
@@ -57,10 +57,10 @@ describe('--early-access flag', () => {
 
       Examples
 
-        $ prisma platform auth login
-        $ prisma platform project create --workspace <id>
+        $ prisma-kb platform auth login
+        $ prisma-kb platform project create --workspace <id>
 
-      For detailed command descriptions and options, use \`prisma platform [command] --help\`
+      For detailed command descriptions and options, use \`prisma-kb platform [command] --help\`
       For additional help visit https://pris.ly/cli/platform-docs
       "
     `)

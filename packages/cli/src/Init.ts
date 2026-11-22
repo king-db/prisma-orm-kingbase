@@ -179,7 +179,7 @@ export class Init implements Command {
     
   ${bold('Usage')}
 
-    ${dim('$')} prisma init [options]
+    ${dim('$')} prisma-kb init [options]
 
   ${bold('Options')}
     
@@ -197,25 +197,25 @@ export class Init implements Command {
   ${bold('Examples')}
 
   Set up a new Prisma project with PostgreSQL (default)
-    ${dim('$')} prisma init
+    ${dim('$')} prisma-kb init
 
   Set up a new Prisma project and specify MySQL as the datasource provider to use
-    ${dim('$')} prisma init --datasource-provider mysql
+    ${dim('$')} prisma-kb init --datasource-provider mysql
 
   Set up a new Prisma project and specify \`prisma-client-go\` as the generator provider to use
-    ${dim('$')} prisma init --generator-provider prisma-client-go
+    ${dim('$')} prisma-kb init --generator-provider prisma-client-go
 
   Set up a new Prisma project and specify \`x\` and \`y\` as the preview features to use
-    ${dim('$')} prisma init --preview-feature x --preview-feature y
+    ${dim('$')} prisma-kb init --preview-feature x --preview-feature y
 
   Set up a new Prisma project and specify \`./generated-client\` as the output path to use
-    ${dim('$')} prisma init --output ./generated-client
+    ${dim('$')} prisma-kb init --output ./generated-client
   
   Set up a new Prisma project and specify the url that will be used
-    ${dim('$')} prisma init --url mysql://user:password@localhost:3306/mydb
+    ${dim('$')} prisma-kb init --url mysql://user:password@localhost:3306/mydb
 
   Set up a new Prisma project with an example model
-    ${dim('$')} prisma init --with-model
+    ${dim('$')} prisma-kb init --with-model
   `)
 
   async parse(argv: string[]): Promise<any> {
@@ -380,7 +380,7 @@ export class Init implements Command {
           )}`,
         )
       } else {
-        fs.appendFileSync(envPath, `\n\n` + '# This was inserted by `prisma init`:\n' + defaultEnv(url))
+        fs.appendFileSync(envPath, `\n\n` + '# This was inserted by `prisma-kb init`:\n' + defaultEnv(url))
       }
     }
 
@@ -405,13 +405,13 @@ export class Init implements Command {
       steps.push(`Define models in the schema.prisma file.`)
     } else {
       steps.push(
-        `Run ${green(getCommandWithExecutor('prisma db pull'))} to turn your database schema into a Prisma schema.`,
+        `Run ${green(getCommandWithExecutor('prisma-kb db pull'))} to turn your database schema into a Prisma schema.`,
       )
     }
 
     steps.push(
       `Run ${green(
-        getCommandWithExecutor('prisma generate'),
+        getCommandWithExecutor('prisma-kb generate'),
       )} to generate the Prisma Client. You can then start querying your database.`,
     )
 

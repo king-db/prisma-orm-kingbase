@@ -131,7 +131,7 @@ describe('debug', () => {
       - PRISMA_SKIP_POSTINSTALL_GENERATE:
       - PRISMA_GENERATE_IN_POSTINSTALL:
 
-      For "prisma generate"
+      For "prisma-kb generate"
       - PRISMA_GENERATE_DATAPROXY:
       - PRISMA_GENERATE_NO_ENGINE:
 
@@ -223,7 +223,7 @@ describe('debug', () => {
       - PRISMA_SKIP_POSTINSTALL_GENERATE: \`\`
       - PRISMA_GENERATE_IN_POSTINSTALL: \`\`
 
-      For "prisma generate"
+      For "prisma-kb generate"
       - PRISMA_GENERATE_DATAPROXY: \`\`
       - PRISMA_GENERATE_NO_ENGINE: \`\`
 
@@ -310,7 +310,7 @@ describe('debug', () => {
       - PRISMA_SKIP_POSTINSTALL_GENERATE: \`true\`
       - PRISMA_GENERATE_IN_POSTINSTALL: \`true\`
 
-      For "prisma generate"
+      For "prisma-kb generate"
       - PRISMA_GENERATE_DATAPROXY: \`true\`
       - PRISMA_GENERATE_NO_ENGINE: \`true\`
 
@@ -402,7 +402,7 @@ describe('debug', () => {
       - PRISMA_SKIP_POSTINSTALL_GENERATE: \`from_env_file\`
       - PRISMA_GENERATE_IN_POSTINSTALL: \`from_env_file\`
 
-      For "prisma generate"
+      For "prisma-kb generate"
       - PRISMA_GENERATE_DATAPROXY: \`from_env_file\`
       - PRISMA_GENERATE_NO_ENGINE: \`from_env_file\`
 

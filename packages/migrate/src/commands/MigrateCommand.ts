@@ -12,7 +12,7 @@ Update the database schema with migrations
   
 ${bold('Usage')}
 
-  ${dim('$')} prisma migrate [command] [options]
+  ${dim('$')} prisma-kb migrate [command] [options]
 
 ${bold('Commands for development')}
 
@@ -38,22 +38,22 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Create a migration from changes in Prisma schema, apply it to the database, trigger generators (e.g. Prisma Client)
-  ${dim('$')} prisma migrate dev
+  ${dim('$')} prisma-kb migrate dev
 
   Reset your database and apply all migrations
-  ${dim('$')} prisma migrate reset
+  ${dim('$')} prisma-kb migrate reset
 
   Apply pending migrations to the database in production/staging
-  ${dim('$')} prisma migrate deploy
+  ${dim('$')} prisma-kb migrate deploy
 
   Check the status of migrations in the production/staging database
-  ${dim('$')} prisma migrate status
+  ${dim('$')} prisma-kb migrate status
 
   Specify a schema
-  ${dim('$')} prisma migrate status --schema=./schema.prisma
+  ${dim('$')} prisma-kb migrate status --schema=./schema.prisma
 
   Compare the database schema from two databases and render the diff as a SQL script
-  ${dim('$')} prisma migrate diff \\
+  ${dim('$')} prisma-kb migrate diff \\
     --from-url "$DATABASE_URL" \\
     --to-url "postgresql://login:password@localhost:5432/db" \\
     --script
@@ -61,7 +61,6 @@ ${bold('Examples')}
 
   private constructor(private readonly cmds: Commands) {}
 
-  /* eslint-disable-next-line @typescript-eslint/require-await */
   public async parse(argv: string[]): Promise<string | Error> {
     const args = arg(argv, {
       '--help': Boolean,

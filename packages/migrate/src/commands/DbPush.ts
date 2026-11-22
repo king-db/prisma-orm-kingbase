@@ -31,7 +31,7 @@ ${process.platform === 'win32' ? '' : '🙌  '}Push the state from your Prisma s
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma db push [options]
+  ${dim('$')} prisma-kb db push [options]
 
 ${bold('Options')}
 
@@ -44,13 +44,13 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Push the Prisma schema state to the database
-  ${dim('$')} prisma db push
+  ${dim('$')} prisma-kb db push
 
   Specify a schema
-  ${dim('$')} prisma db push --schema=./schema.prisma
+  ${dim('$')} prisma-kb db push --schema=./schema.prisma
 
   Ignore data loss warnings
-  ${dim('$')} prisma db push --accept-data-loss
+  ${dim('$')} prisma-kb db push --accept-data-loss
 `)
 
   public async parse(argv: string[]): Promise<string | Error> {
@@ -157,7 +157,7 @@ ${bold('Examples')}
         migrate.stop()
         throw new Error(`${messages.join('\n')}\n
 Use the --force-reset flag to drop the database before push like ${bold(
-          green(getCommandWithExecutor('prisma db push --force-reset')),
+          green(getCommandWithExecutor('prisma-kb db push --force-reset')),
         )}
 ${bold(red('All data will be lost.'))}
         `)

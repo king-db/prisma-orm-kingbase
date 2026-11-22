@@ -13,10 +13,10 @@ interface HelpContent {
 export const createHelp = (content: HelpContent) => {
   const { command, subcommand, subcommands, options, examples, additionalContent } = content
   const command_ = subcommand
-    ? `prisma platform ${command} ${subcommand}`
+    ? `prisma-kb platform ${command} ${subcommand}`
     : command && subcommands
-    ? `prisma platform ${command} [command]`
-    : `prisma platform [command]`
+    ? `prisma-kb platform ${command} [command]`
+    : `prisma-kb platform [command]`
 
   const usage = format(`
 ${bold('Usage')}

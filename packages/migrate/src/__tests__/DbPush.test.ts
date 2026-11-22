@@ -155,7 +155,7 @@ describe('push', () => {
 
     const result = DbPush.new().parse([])
     await expect(result).rejects.toMatchInlineSnapshot(
-      `"Use the --accept-data-loss flag to ignore the data loss warnings like prisma db push --accept-data-loss"`,
+      `"Use the --accept-data-loss flag to ignore the data loss warnings like prisma-kb db push --accept-data-loss"`,
     )
   })
 
@@ -315,7 +315,7 @@ describe('push', () => {
 
         • Made the column \`fullname\` on table \`Blog\` required, but there are 1 existing NULL values.
 
-      Use the --force-reset flag to drop the database before push like prisma db push --force-reset
+      Use the --force-reset flag to drop the database before push like prisma-kb db push --force-reset
       All data will be lost.
               "
     `)

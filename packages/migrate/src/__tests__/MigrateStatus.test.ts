@@ -70,15 +70,15 @@ describe('sqlite', () => {
       "Following migration have failed:
       20201231000000_failed
 
-      During development if the failed migration(s) have not been deployed to a production database you can then fix the migration(s) and run prisma migrate dev.
+      During development if the failed migration(s) have not been deployed to a production database you can then fix the migration(s) and run prisma-kb migrate dev.
 
       The failed migration(s) can be marked as rolled back or applied:
             
       - If you rolled back the migration(s) manually:
-      prisma migrate resolve --rolled-back "20201231000000_failed"
+      prisma-kb migrate resolve --rolled-back "20201231000000_failed"
 
       - If you fixed the database manually (hotfix):
-      prisma migrate resolve --applied "20201231000000_failed"
+      prisma-kb migrate resolve --applied "20201231000000_failed"
 
       Read more about how to resolve migration issues in a production database:
       https://pris.ly/d/migrate-resolve"
@@ -162,8 +162,8 @@ describe('sqlite', () => {
       Following migration have not yet been applied:
       20201231000000_init
 
-      To apply migrations in development run prisma migrate dev.
-      To apply migrations in production run prisma migrate deploy.
+      To apply migrations in development run prisma-kb migrate dev.
+      To apply migrations in production run prisma-kb migrate deploy.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)
