@@ -64,7 +64,7 @@ describe('custom native engine URLs', () => {
     delete process.env.PRISMA_BINARIES_MIRROR
     process.env.PRISMA_ENGINES_MIRROR = 'https://lifeng5210.github.io/prisma-engines-binaries'
     expect(getDownloadUrl({ channel: 'all_commits', version: enginesVersion, binaryTarget, binaryName })).toBe(
-      `https://lifeng5210.github.io/prisma-engines-binaries/master/${enginesVersion}/${binaryTarget}/${file}`,
+      `https://lifeng5210.github.io/prisma-engines-binaries/all_commits/${enginesVersion}/${binaryTarget}/${file}`,
     )
   })
 })

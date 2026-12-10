@@ -77,13 +77,7 @@ export function getDownloadUrl({
     binaryName = getNodeAPIName(binaryTarget, 'url')
   }
 
-  // The v5 Kingbase publication uses master; upstream mirrors use all_commits.
-  const artifactChannel =
-    channel === 'all_commits' && baseUrl.replace(/\/+$/, '') === 'https://lifeng5210.github.io/prisma-engines-binaries'
-      ? 'master'
-      : channel
-
-  return `${baseUrl}/${artifactChannel}/${version}/${binaryTarget}/${binaryName}${finalExtension}`
+  return `${baseUrl}/${channel}/${version}/${binaryTarget}/${binaryName}${finalExtension}`
 }
 
 export async function overwriteFile(sourcePath: string, targetPath: string) {
