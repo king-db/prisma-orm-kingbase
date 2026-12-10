@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 describe('custom native engine URLs', () => {
-  test('retains the original remote fallback until the v5 artifacts are published', () => {
+  test('retains the generic fallback when no distribution mirror is configured', () => {
     delete process.env.PRISMA_BINARIES_MIRROR
     delete process.env.PRISMA_ENGINES_MIRROR
     expect(
@@ -51,5 +51,20 @@ describe('custom native engine URLs', () => {
         binaryName: BinaryType.SchemaEngineBinary,
       }),
     ).toBe(`https://example.test/legacy/all_commits/${enginesVersion}/debian-openssl-3.0.x/schema-engine.gz`)
+  })
+
+  test.each([
+    [BinaryType.SchemaEngineBinary, 'debian-openssl-3.0.x', 'schema-engine.gz'],
+    [BinaryType.QueryEngineBinary, 'debian-openssl-3.0.x', 'query-engine.gz'],
+    [BinaryType.QueryEngineLibrary, 'debian-openssl-3.0.x', 'libquery_engine.so.node.gz'],
+    [BinaryType.SchemaEngineBinary, 'windows', 'schema-engine.exe.gz'],
+    [BinaryType.QueryEngineBinary, 'windows', 'query-engine.exe.gz'],
+    [BinaryType.QueryEngineLibrary, 'windows', 'query_engine.dll.node.gz'],
+  ] as const)('locates the published v5 %s for %s', (binaryName, binaryTarget, file) => {
+    delete process.env.PRISMA_BINARIES_MIRROR
+    process.env.PRISMA_ENGINES_MIRROR = 'https://lifeng5210.github.io/prisma-engines-binaries'
+    expect(getDownloadUrl({ channel: 'all_commits', version: enginesVersion, binaryTarget, binaryName })).toBe(
+      `https://lifeng5210.github.io/prisma-engines-binaries/master/${enginesVersion}/${binaryTarget}/${file}`,
+    )
   })
 })

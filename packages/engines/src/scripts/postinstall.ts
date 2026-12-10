@@ -6,6 +6,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { getCliQueryEngineBinaryType } from '..'
+import { configureEnginesMirror } from '../mirror'
 
 const debug = Debug('prisma:download')
 
@@ -15,6 +16,7 @@ const lockFile = path.join(baseDir, 'download-lock')
 
 let createdLockFile = false
 async function main() {
+  configureEnginesMirror()
   if (fs.existsSync(lockFile) && parseInt(fs.readFileSync(lockFile, 'utf-8'), 10) > Date.now() - 20_000) {
     debug(`Lock file already exists, so we're skipping the download of the prisma binaries`)
   } else {

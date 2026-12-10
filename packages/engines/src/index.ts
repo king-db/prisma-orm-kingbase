@@ -4,6 +4,8 @@ import { BinaryType, download } from '@prisma/fetch-engine'
 import type { BinaryTarget } from '@prisma/get-platform'
 import path from 'path'
 
+import { configureEnginesMirror } from './mirror'
+
 const debug = Debug('prisma:engines')
 export function getEnginesPath() {
   return path.join(__dirname, '../')
@@ -26,6 +28,7 @@ export function getCliQueryEngineBinaryType(): BinaryType {
   return DEFAULT_CLI_QUERY_ENGINE_BINARY_TYPE
 }
 export async function ensureBinariesExist() {
+  configureEnginesMirror()
   const binaryDir = path.join(__dirname, '../')
   let binaryTargets: string[] | undefined
   if (process.env.PRISMA_CLI_BINARY_TARGETS) {

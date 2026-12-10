@@ -2,6 +2,7 @@ import { enginesVersion } from '@prisma/engines-version'
 import { BinaryType, download } from '@prisma/fetch-engine'
 
 import { ensureBinariesExist, getCliQueryEngineBinaryType, getEnginesPath } from '..'
+import { PRISMA_KB_ENGINES_MIRROR } from '../mirror'
 
 jest.mock('@prisma/fetch-engine', () => ({
   ...jest.requireActual('@prisma/fetch-engine'),
@@ -31,11 +32,14 @@ describe('native engine selection', () => {
     ['library', BinaryType.QueryEngineLibrary],
     ['binary', BinaryType.QueryEngineBinary],
   ])('requests %s and Schema Engine from the same revision', async (type, queryEngine) => {
+    delete process.env.PRISMA_BINARIES_MIRROR
+    delete process.env.PRISMA_ENGINES_MIRROR
     process.env.PRISMA_CLI_QUERY_ENGINE_TYPE = type
     process.env.PRISMA_CLI_BINARY_TARGETS = 'debian-openssl-3.0.x,windows'
 
     await ensureBinariesExist()
 
+    expect(process.env.PRISMA_ENGINES_MIRROR).toBe(PRISMA_KB_ENGINES_MIRROR)
     expect(download).toHaveBeenCalledWith({
       binaries: {
         [queryEngine]: getEnginesPath(),
