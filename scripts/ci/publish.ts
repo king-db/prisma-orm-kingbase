@@ -1,4 +1,4 @@
-import { dependencies as dependenciesPrismaEnginesPkg } from '@prisma/engines/package.json'
+import { dependencies as dependenciesPrismaEnginesPkg } from '@prisma-kb/engines/package.json'
 import slugify from '@sindresorhus/slugify'
 import { IncomingWebhook } from '@slack/webhook'
 import arg from 'arg'
@@ -245,12 +245,12 @@ async function getNewIntegrationVersion(packages: Packages, branch: string): Pro
 }
 
 // This function gets the current "patchMajorMinor" (major and minor of the patch branch),
-// then retrieves the current versions of @prisma/client from npm,
+// then retrieves the current versions of @prisma-kb/client from npm,
 // and filters that array down to the major and minor of the patch branch
 // to figure out what the current highest patch number there currently is
 async function getCurrentPatchForPatchVersions(patchMajorMinor: { major: number; minor: number }): Promise<number> {
   // TODO: could we add the name of the branch, as well as the relevant versions => faster
-  //   $ npm view '@prisma/client@3.0.x' version --json
+  //   $ npm view '@prisma-kb/client@3.0.x' version --json
   // [
   // "3.0.1",
   // "3.0.2"
@@ -260,7 +260,7 @@ async function getCurrentPatchForPatchVersions(patchMajorMinor: { major: number;
   // npm can have some hiccups
   const remoteVersionsString = await pRetry(
     async () => {
-      return await runResult('.', 'npm view @prisma/client@* version --json')
+      return await runResult('.', 'npm view @prisma-kb/client@* version --json')
     },
     {
       retries: 6,
@@ -651,7 +651,7 @@ Check them out at https://github.com/prisma/ecosystem-tests/actions?query=workfl
 }
 
 function getEnginesCommitHash(): string {
-  const npmEnginesVersion = dependenciesPrismaEnginesPkg['@prisma/engines-version']
+  const npmEnginesVersion = dependenciesPrismaEnginesPkg['@prisma-kb/engines-version']
   const sha1Pattern = /\b[0-9a-f]{5,40}\b/
   const commitHash = npmEnginesVersion.match(sha1Pattern)![0]
 
@@ -803,8 +803,8 @@ async function publishPackages(
         continue
       }
 
-      // @prisma/engines-version is published outside of this script
-      const packagesNotToPublish = ['@prisma/engines-version']
+      // @prisma-kb/engines-version is published outside of this script
+      const packagesNotToPublish = ['@prisma-kb/engines-version']
       if (packagesNotToPublish.includes(pkgName)) {
         continue
       }

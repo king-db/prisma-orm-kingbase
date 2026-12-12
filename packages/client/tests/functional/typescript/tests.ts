@@ -17,10 +17,10 @@ function getAllTestSuiteTypeChecks(fileNames: string[]) {
     path.dirname(expect.getState().testPath),
   ).options
 
-  // currently used to resolve `@prisma/client/runtime` for client extensions for default-index.d.ts
-  // this tells it that imports from `@prisma/client/runtime` should be resolved to the runtime folder
+  // currently used to resolve `@prisma-kb/client/runtime` for client extensions for default-index.d.ts
+  // this tells it that imports from `@prisma-kb/client/runtime` should be resolved to the runtime folder
   options.paths ??= {}
-  options.paths['@prisma/client/runtime/library'] = [path.resolve(__dirname, '..', '..', '..', 'runtime', 'library')]
+  options.paths['@prisma-kb/client/runtime/library'] = [path.resolve(__dirname, '..', '..', '..', 'runtime', 'library')]
 
   const program = ts.createProgram(fileNames, {
     ...options,

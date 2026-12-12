@@ -1,5 +1,5 @@
 {
-  "name": "@prisma/engines",
+  "name": "@prisma-kb/engines",
   "version": "0.0.0",
   "description": "This package is intended for Prisma's internal use",
   "main": "dist/index.js",
@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@prisma/debug": "workspace:*",
-    "@prisma/engines-version": "workspace:*",
+    "@prisma-kb/engines-version": "workspace:*",
     "@prisma/fetch-engine": "workspace:*",
     "@prisma/get-platform": "workspace:*"
   },

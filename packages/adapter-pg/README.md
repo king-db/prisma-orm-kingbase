@@ -49,7 +49,7 @@ Finally, when you instantiate Prisma Client, you need to pass an instance of Pri
 ```ts
 import { Pool } from 'pg'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 
 const connectionString = `${process.env.DATABASE_URL}`
 

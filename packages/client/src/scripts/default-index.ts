@@ -1,11 +1,11 @@
-import { prisma } from '@prisma/engines-version/package.json'
+import { prisma } from '@prisma-kb/engines-version/package.json'
 
 import { clientVersion } from '../runtime/utils/clientVersion'
 
 export class PrismaClient {
   constructor() {
     throw new Error(
-      '@prisma/client did not initialize yet. Please run "prisma-kb generate" and try to import it again.',
+      '@prisma-kb/client did not initialize yet. Please run "prisma-kb generate" and try to import it again.',
     )
   }
 }

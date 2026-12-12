@@ -49,7 +49,7 @@ test('reintrospection - no changes', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 
@@ -89,7 +89,7 @@ test('reintrospection - new model', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 
@@ -130,7 +130,7 @@ test('reintrospection - new model - existing introspected.prisma', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 
@@ -178,7 +178,7 @@ test('reintrospection - new field', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 
@@ -214,7 +214,7 @@ test('reintrospection - remove model', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 
@@ -244,7 +244,7 @@ test('reintrospection - invalid schema with --force', async () => {
 
     generator client {
       provider        = "prisma-client-js"
-      output          = "@prisma/client"
+      output          = "@prisma-kb/client"
       previewFeatures = ["prismaSchemaFolder"]
     }
 

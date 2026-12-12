@@ -1,4 +1,4 @@
-import { enginesVersion } from '@prisma/engines-version'
+import { enginesVersion } from '@prisma-kb/engines-version'
 
 import { BinaryType } from '../BinaryType'
 import { getDownloadUrl } from '../utils'

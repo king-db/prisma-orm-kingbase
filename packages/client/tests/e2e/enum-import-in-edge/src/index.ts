@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient, Role } from '@prisma/client'
+import { Prisma, PrismaClient, Role } from '@prisma-kb/client'
 
 export default {
   fetch() {

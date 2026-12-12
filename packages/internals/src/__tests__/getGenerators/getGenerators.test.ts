@@ -1,6 +1,6 @@
-import { getCliQueryEngineBinaryType } from '@prisma/engines'
 import { BinaryType } from '@prisma/fetch-engine'
 import { getBinaryTargetForCurrentPlatform, jestConsoleContext, jestContext } from '@prisma/get-platform'
+import { getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 import path from 'path'
 import stripAnsi from 'strip-ansi'
 

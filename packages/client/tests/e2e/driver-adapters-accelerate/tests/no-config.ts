@@ -1,6 +1,6 @@
-test('error is shown when both driver adapters and accelerate are not configured via @prisma/client/wasm', () => {
+test('error is shown when both driver adapters and accelerate are not configured via @prisma-kb/client/wasm', () => {
   jest.isolateModules(() => {
-    const { PrismaClient } = require('@prisma/client/wasm')
+    const { PrismaClient } = require('@prisma-kb/client/wasm')
 
     const newClient = () => new PrismaClient({})
 
@@ -13,9 +13,9 @@ In order to run Prisma Client in an edge runtime, you will need to configure one
   })
 })
 
-test('no error is shown when both driver adapters and accelerate are not configured via @prisma/client/default', () => {
+test('no error is shown when both driver adapters and accelerate are not configured via @prisma-kb/client/default', () => {
   jest.isolateModules(() => {
-    const { PrismaClient } = require('@prisma/client/default')
+    const { PrismaClient } = require('@prisma-kb/client/default')
 
     const newClient = () => new PrismaClient({})
 

@@ -1,4 +1,3 @@
-import { enginesVersion } from '@prisma/engines'
 import { SqlQueryOutput } from '@prisma/generator-helper'
 import {
   arg,
@@ -21,6 +20,7 @@ import {
   parseEnvValue,
 } from '@prisma/internals'
 import { printSchemaLoadedMessage } from '@prisma/migrate'
+import { enginesVersion } from '@prisma-kb/engines'
 import fs from 'fs'
 import { blue, bold, dim, green, red, yellow } from 'kleur/colors'
 import logUpdate from 'log-update'
@@ -257,7 +257,7 @@ ${breakingChangesMessage}`
         const versionsWarning =
           versionsOutOfSync && logger.should.warn()
             ? `\n\n${yellow(bold('warn'))} Versions of ${bold(`prisma-kb@${pkg.version}`)} and ${bold(
-                `@prisma/client@${clientGeneratorVersion}`,
+                `@prisma-kb/client@${clientGeneratorVersion}`,
               )} don't match.
 This might lead to unexpected behavior.
 Please make sure they have the same version.`

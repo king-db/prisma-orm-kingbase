@@ -88,7 +88,7 @@ export async function setupTestSuiteClient({
     schemaPath,
     binaryPaths: { libqueryEngine: {}, queryEngine: {} },
     datasources: config.datasources,
-    outputDir: path.join(suiteFolderPath, 'node_modules/@prisma/client'),
+    outputDir: path.join(suiteFolderPath, 'node_modules/@prisma-kb/client'),
     copyRuntime: false,
     dmmf: dmmf,
     generator: generator,
@@ -103,16 +103,16 @@ export async function setupTestSuiteClient({
 
   const clientPathForRuntime: Record<ClientRuntime, { client: string; sql: string }> = {
     node: {
-      client: 'node_modules/@prisma/client',
-      sql: 'node_modules/@prisma/client/sql',
+      client: 'node_modules/@prisma-kb/client',
+      sql: 'node_modules/@prisma-kb/client/sql',
     },
     edge: {
-      client: 'node_modules/@prisma/client/edge',
-      sql: 'node_modules/@prisma/client/sql/index.edge.js',
+      client: 'node_modules/@prisma-kb/client/edge',
+      sql: 'node_modules/@prisma-kb/client/sql/index.edge.js',
     },
     wasm: {
-      client: 'node_modules/@prisma/client/wasm',
-      sql: 'node_modules/@prisma/client/sql/index.wasm.js',
+      client: 'node_modules/@prisma-kb/client/wasm',
+      sql: 'node_modules/@prisma-kb/client/sql/index.wasm.js',
     },
   }
 

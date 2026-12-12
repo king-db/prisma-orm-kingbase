@@ -12,7 +12,7 @@ testIf(!(process.env.PRISMA_QUERY_ENGINE_BINARY || process.env.PRISMA_QUERY_ENGI
     expect.assertions(1)
 
     await generateTestClient()
-    const { PrismaClient } = require('./node_modules/@prisma/client')
+    const { PrismaClient } = require('./node_modules/@prisma-kb/client')
     const binaryTarget = await getBinaryTargetForCurrentPlatform()
     let binaryPath = path.join(
       __dirname,

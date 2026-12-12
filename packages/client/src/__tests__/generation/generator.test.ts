@@ -23,15 +23,32 @@ if (process.env.CI) {
 }
 
 describe('generator', () => {
+  const fixtureCliDir = path.join(__dirname, 'node_modules/prisma-kb')
+  let createdCliLink = false
+
+  beforeAll(() => {
+    // Match a consumer installation: the packed Client and CLI share node_modules.
+    // Otherwise the resolver finds the workspace CLI above the isolated Client fixture.
+    if (!fs.existsSync(fixtureCliDir)) {
+      fs.mkdirSync(path.dirname(fixtureCliDir), { recursive: true })
+      fs.symlinkSync(path.dirname(require.resolve('prisma-kb/package.json')), fixtureCliDir, 'junction')
+      createdCliLink = true
+    }
+  })
+
+  afterAll(() => {
+    if (createdCliLink) fs.unlinkSync(fixtureCliDir)
+  })
+
   test('minimal', async () => {
-    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma/client')
+    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma-kb/client')
     // Make sure, that nothing is cached.
     try {
       await del(prismaClientTarget)
     } catch (e) {
       //
     }
-    await getPackedPackage('@prisma/client', prismaClientTarget)
+    await getPackedPackage('@prisma-kb/client', prismaClientTarget)
 
     if (!fs.existsSync(prismaClientTarget)) {
       throw new Error(`Prisma Client didn't get packed properly 🤔`)
@@ -95,11 +112,11 @@ describe('generator', () => {
     `)
 
     expect(path.relative(__dirname, parseEnvValue(generator.options!.generator.output!))).toMatchInlineSnapshot(
-      `"node_modules/@prisma/client"`,
+      `"node_modules/@prisma-kb/client"`,
     )
 
     await generator.generate()
-    const photonDir = path.join(__dirname, 'node_modules/@prisma/client')
+    const photonDir = path.join(__dirname, 'node_modules/@prisma-kb/client')
     expect(fs.existsSync(photonDir)).toBe(true)
     expect(fs.existsSync(path.join(photonDir, 'index.js'))).toBe(true)
     expect(fs.existsSync(path.join(photonDir, 'index-browser.js'))).toBe(true)
@@ -110,14 +127,14 @@ describe('generator', () => {
 
   test('denylist from engine validation', async () => {
     expect.assertions(1)
-    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma/client')
+    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma-kb/client')
     // Make sure, that nothing is cached.
     try {
       await del(prismaClientTarget)
     } catch (e) {
       //
     }
-    await getPackedPackage('@prisma/client', prismaClientTarget)
+    await getPackedPackage('@prisma-kb/client', prismaClientTarget)
 
     if (!fs.existsSync(prismaClientTarget)) {
       throw new Error(`Prisma Client didn't get packed properly 🤔`)
@@ -159,14 +176,14 @@ describe('generator', () => {
   })
 
   test('schema path does not exist', async () => {
-    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma/client')
+    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma-kb/client')
     // Make sure, that nothing is cached.
     try {
       await del(prismaClientTarget)
     } catch (e) {
       //
     }
-    await getPackedPackage('@prisma/client', prismaClientTarget)
+    await getPackedPackage('@prisma-kb/client', prismaClientTarget)
 
     if (!fs.existsSync(prismaClientTarget)) {
       throw new Error(`Prisma Client didn't get packed properly 🤔`)
@@ -197,18 +214,18 @@ describe('generator', () => {
 
     try {
       await expect(generator.generate()).rejects.toThrowErrorMatchingInlineSnapshot(`
-        "Generating client into /client/src/__tests__/generation/__fixture__/@prisma/client is not allowed.
+        "Generating client into /client/src/__tests__/generation/__fixture__/@prisma-kb/client is not allowed.
         This package is used by \`prisma generate\` and overwriting its content is dangerous.
 
         Suggestion:
         In /client/src/__tests__/generation/main-package-override.prisma replace:
 
-        8 output   = "./__fixture__/@prisma/client"
+        8 output   = "./__fixture__/@prisma-kb/client"
         with
         8 output   = "./__fixture__/.prisma/client"
 
         You won't need to change your imports.
-        Imports from \`@prisma/client\` will be automatically forwarded to \`.prisma/client\`"
+        Imports from \`@prisma-kb/client\` will be automatically forwarded to \`.prisma/client\`"
       `)
     } finally {
       generator.stop()
@@ -216,14 +233,14 @@ describe('generator', () => {
   })
 
   test('mongo', async () => {
-    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma/client')
+    const prismaClientTarget = path.join(__dirname, './node_modules/@prisma-kb/client')
     // Make sure, that nothing is cached.
     try {
       await del(prismaClientTarget)
     } catch (e) {
       //
     }
-    await getPackedPackage('@prisma/client', prismaClientTarget)
+    await getPackedPackage('@prisma-kb/client', prismaClientTarget)
 
     if (!fs.existsSync(prismaClientTarget)) {
       throw new Error(`Prisma Client didn't get packed properly 🤔`)
@@ -287,11 +304,11 @@ describe('generator', () => {
     `)
 
     expect(path.relative(__dirname, parseEnvValue(generator.options!.generator.output!))).toMatchInlineSnapshot(
-      `"node_modules/@prisma/client"`,
+      `"node_modules/@prisma-kb/client"`,
     )
 
     await generator.generate()
-    const photonDir = path.join(__dirname, 'node_modules/@prisma/client')
+    const photonDir = path.join(__dirname, 'node_modules/@prisma-kb/client')
     expect(fs.existsSync(photonDir)).toBe(true)
     expect(fs.existsSync(path.join(photonDir, 'index.js'))).toBe(true)
     expect(fs.existsSync(path.join(photonDir, 'index-browser.js'))).toBe(true)
@@ -321,7 +338,7 @@ describe.each(['kingbase-mysql', 'kingbase-oracle'] as const)('%s native client 
     const { fileMap } = await buildClient({
       datamodel,
       schemaPath: path.join(__dirname, 'schema.prisma'),
-      runtimeBase: '@prisma/client/runtime',
+      runtimeBase: '@prisma-kb/client/runtime',
       outputDir: path.join(__dirname, 'generated'),
       generator: config.generators[0],
       datasources: config.datasources,
@@ -334,7 +351,7 @@ describe.each(['kingbase-mysql', 'kingbase-oracle'] as const)('%s native client 
 
     expect(fileMap['index.js']).toContain(`"activeProvider": "${provider}"`)
     expect(fileMap['index.js']).toContain(`"engineType": "${engineType}"`)
-    expect(fileMap['index.js']).toContain(`@prisma/client/runtime/${engineType}`)
+    expect(fileMap['index.js']).toContain(`@prisma-kb/client/runtime/${engineType}`)
     expect(fileMap['index.d.ts']).toContain('export class PrismaClient')
     expect(fileMap['index.d.ts']).toContain('export type Item =')
   })

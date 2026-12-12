@@ -65,7 +65,7 @@ describe('D1', () => {
       ✔ Introspected 2 models and wrote them into prisma/schema.prisma in XXXms
             
       Run prisma-kb generate to generate Prisma Client.
-      Without the driverAdapters preview feature, the schema introspected via the --local-d1 flag will not work with @prisma/client.
+      Without the driverAdapters preview feature, the schema introspected via the --local-d1 flag will not work with @prisma-kb/client.
       "
     `)
   })

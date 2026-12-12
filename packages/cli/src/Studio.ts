@@ -1,5 +1,4 @@
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines'
 import {
   arg,
   Command,
@@ -14,6 +13,7 @@ import {
 } from '@prisma/internals'
 import { getSchemaPathAndPrint } from '@prisma/migrate'
 import { StudioServer } from '@prisma/studio-server'
+import { enginesVersion } from '@prisma-kb/engines'
 import getPort from 'get-port'
 import { bold, dim, red } from 'kleur/colors'
 import open from 'open'
@@ -120,7 +120,7 @@ ${bold('Examples')}
       staticAssetDir,
       prismaClient: {
         resolve: {
-          '@prisma/client': path.resolve(__dirname, '../prisma-client/index.js'),
+          '@prisma-kb/client': path.resolve(__dirname, '../prisma-client/index.js'),
         },
         directUrl: resolveUrl(getDirectUrl(config.datasources[0])),
       },

@@ -8,7 +8,7 @@ on:
         description: 'Version to check and update the engines version'
         required: true
       npmDistTag:
-        description: 'npm tag used for `@prisma/engines-version` in prisma/engines-wrapper repo (`latest` or `integration` or `patch`)'
+        description: 'npm tag used for `@prisma-kb/engines-version` in prisma/engines-wrapper repo (`latest` or `integration` or `patch`)'
         required: true
         type: choice
         options:
@@ -18,7 +18,7 @@ on:
 
 jobs:
   update_engines:
-    name: 'Check and update @prisma/engines-version@${{ github.event.inputs.version }}'
+    name: 'Check and update @prisma-kb/engines-version@${{ github.event.inputs.version }}'
     runs-on: ubuntu-latest
     steps:
       - name: Print workflow_dispatch input
@@ -39,17 +39,17 @@ jobs:
           node-version: '16'
 
       # This step uses `@prisma/ensure-npm-release` (abbv. `enr`) https://github.com/prisma/ensure-npm-release
-      - name: Check if version of @prisma/engines-version is available on npm
+      - name: Check if version of @prisma-kb/engines-version is available on npm
         run: |
-          echo 'Checking that @prisma/engines-version have the published version @${{ github.event.inputs.version }}'
-          pnpm --package=@prisma/ensure-npm-release dlx enr update -p @prisma/engines-version -u ${{ github.event.inputs.version }}
+          echo 'Checking that @prisma-kb/engines-version have the published version @${{ github.event.inputs.version }}'
+          pnpm --package=@prisma/ensure-npm-release dlx enr update -p @prisma-kb/engines-version -u ${{ github.event.inputs.version }}
 
-      # Note: @prisma/prisma-schema-wasm might take a few minutes before it's available
+      # Note: @prisma-kb/prisma-schema-wasm might take a few minutes before it's available
       # So expect to see a few automated retries happening in logs before it succeeds
-      - name: Check if version of @prisma/prisma-schema-wasm is available on npm
+      - name: Check if version of @prisma-kb/prisma-schema-wasm is available on npm
         run: |
-          echo 'Checking that @prisma/prisma-schema-wasm have the published version @${{ github.event.inputs.version }}'
-          pnpm --package=@prisma/ensure-npm-release dlx enr update -p @prisma/prisma-schema-wasm -u ${{ github.event.inputs.version }}
+          echo 'Checking that @prisma-kb/prisma-schema-wasm have the published version @${{ github.event.inputs.version }}'
+          pnpm --package=@prisma/ensure-npm-release dlx enr update -p @prisma-kb/prisma-schema-wasm -u ${{ github.event.inputs.version }}
 
       # Note: @prisma/query-engine-wasm might take a few minutes before it's available too
       - name: Check if version of @prisma/query-engine-wasm is available on npm
@@ -57,23 +57,23 @@ jobs:
           echo 'Checking that @prisma/query-engine-wasm have the published version @${{ github.event.inputs.version }}'
           pnpm --package=@prisma/ensure-npm-release dlx enr update -p @prisma/query-engine-wasm -u ${{ github.event.inputs.version }}
 
-      - name: Update the dependencies (@prisma/engines-version)
+      - name: Update the dependencies (@prisma-kb/engines-version)
         uses: nick-fields/retry@v3
         with:
           timeout_minutes: 7
           max_attempts: 3
           command: |
-            echo 'Updating @prisma/engines-version to ${{ github.event.inputs.version }} using pnpm'
-            pnpm update -r @prisma/engines-version@${{ github.event.inputs.version }}
+            echo 'Updating @prisma-kb/engines-version to ${{ github.event.inputs.version }} using pnpm'
+            pnpm update -r @prisma-kb/engines-version@${{ github.event.inputs.version }}
 
-      - name: Update the dependencies (@prisma/prisma-schema-wasm)
+      - name: Update the dependencies (@prisma-kb/prisma-schema-wasm)
         uses: nick-fields/retry@v3
         with:
           timeout_minutes: 7
           max_attempts: 3
           command: |
-            echo 'Updating @prisma/prisma-schema-wasm to ${{ github.event.inputs.version }} using pnpm'
-            pnpm update -r @prisma/prisma-schema-wasm@${{ github.event.inputs.version }}
+            echo 'Updating @prisma-kb/prisma-schema-wasm to ${{ github.event.inputs.version }} using pnpm'
+            pnpm update -r @prisma-kb/prisma-schema-wasm@${{ github.event.inputs.version }}
 
       - name: Update the dependencies (@prisma/query-engine-wasm)
         uses: nick-fields/retry@v3
@@ -117,8 +117,8 @@ jobs:
             ## Packages
             | Package | NPM URL |
             |---------|---------|
-            |`@prisma/engines-version`| https://npmjs.com/package/@prisma/engines-version/v/${{ github.event.inputs.version }}|
-            |`@prisma/prisma-schema-wasm`| https://npmjs.com/package/@prisma/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/engines-version`| https://npmjs.com/package/@prisma-kb/engines-version/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/prisma-schema-wasm`| https://npmjs.com/package/@prisma-kb/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
             |`@prisma/query-engine-wasm`| https://npmjs.com/package/@prisma/query-engine-wasm/v/${{ github.event.inputs.version }}|
             ## Engines commit
             [`prisma/prisma-engines@${{ steps.extract-engine-commit-hash.outputs.hash }}`](https://github.com/prisma/prisma-engines/commit/${{ steps.extract-engine-commit-hash.outputs.hash }})
@@ -163,8 +163,8 @@ jobs:
             ## Packages
             | Package | NPM URL |
             |---------|---------|
-            |`@prisma/engines-version`| https://npmjs.com/package/@prisma/engines-version/v/${{ github.event.inputs.version }}|
-            |`@prisma/prisma-schema-wasm`| https://npmjs.com/package/@prisma/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/engines-version`| https://npmjs.com/package/@prisma-kb/engines-version/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/prisma-schema-wasm`| https://npmjs.com/package/@prisma-kb/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
             |`@prisma/query-engine-wasm`| https://npmjs.com/package/@prisma/query-engine-wasm/v/${{ github.event.inputs.version }}|
             ## Engines commit
             [`prisma/prisma-engines@${{ steps.extract-engine-commit-hash.outputs.hash }}`](https://github.com/prisma/prisma-engines/commit/${{ steps.extract-engine-commit-hash.outputs.hash }})
@@ -205,8 +205,8 @@ jobs:
             ## Packages
             | Package | NPM URL |
             |---------|---------|
-            |`@prisma/engines-version`| https://npmjs.com/package/@prisma/engines-version/v/${{ github.event.inputs.version }}|
-            |`@prisma/prisma-schema-wasm`| https://npmjs.com/package/@prisma/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/engines-version`| https://npmjs.com/package/@prisma-kb/engines-version/v/${{ github.event.inputs.version }}|
+            |`@prisma-kb/prisma-schema-wasm`| https://npmjs.com/package/@prisma-kb/prisma-schema-wasm/v/${{ github.event.inputs.version }}|
             |`@prisma/query-engine-wasm`| https://npmjs.com/package/@prisma/query-engine-wasm/v/${{ github.event.inputs.version }}|
             ## Engines commit
             [`prisma/prisma-engines@${{ steps.extract-engine-commit-hash.outputs.hash }}`](https://github.com/prisma/prisma-engines/commit/${{ steps.extract-engine-commit-hash.outputs.hash }})

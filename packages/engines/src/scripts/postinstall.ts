@@ -1,7 +1,7 @@
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines-version'
 import { BinaryDownloadConfiguration, BinaryType, download } from '@prisma/fetch-engine'
 import type { BinaryTarget } from '@prisma/get-platform'
+import { enginesVersion } from '@prisma-kb/engines-version'
 import fs from 'fs'
 import path from 'path'
 

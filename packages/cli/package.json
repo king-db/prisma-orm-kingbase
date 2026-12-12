@@ -61,15 +61,15 @@
       "build/**/*",
       "runtime/**/*",
       "prisma-client/**/*",
-      "node_modules/@prisma/engines/**/*",
-      "node_modules/@prisma/engines/*"
+      "node_modules/@prisma-kb/engines/**/*",
+      "node_modules/@prisma-kb/engines/*"
     ]
   },
   "bin": {
     "prisma-kb": "build/index.js"
   },
   "devDependencies": {
-    "@prisma/client": "workspace:*",
+    "@prisma-kb/client": "workspace:*",
     "@prisma/debug": "workspace:*",
     "@prisma/fetch-engine": "workspace:*",
     "@prisma/generator-helper": "workspace:*",
@@ -129,7 +129,7 @@
     "prisma-kb": "tsx src/bin.ts"
   },
   "dependencies": {
-    "@prisma/engines": "workspace:*"
+    "@prisma-kb/engines": "workspace:*"
   },
   "optionalDependencies": {
     "fsevents": "2.3.3"

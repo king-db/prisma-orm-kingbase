@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 
 test('can make a query', async () => {
   const prisma = new PrismaClient()

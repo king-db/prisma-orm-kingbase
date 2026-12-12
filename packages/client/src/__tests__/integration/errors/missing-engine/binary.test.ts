@@ -15,7 +15,7 @@ testIf(!process.env.PRISMA_QUERY_ENGINE_BINARY)('missing-engine: binary', async 
   expect.assertions(1)
   await generateTestClient()
 
-  const { PrismaClient } = require('./node_modules/@prisma/client')
+  const { PrismaClient } = require('./node_modules/@prisma-kb/client')
 
   const binaryTarget = await getBinaryTargetForCurrentPlatform()
   let binaryPath =
@@ -58,8 +58,8 @@ testIf(!process.env.PRISMA_QUERY_ENGINE_BINARY)('missing-engine: binary', async 
 
     The following locations have been searched:
       /client/src/__tests__/integration/errors/missing-engine/node_modules/.prisma/client
-      /client/src/__tests__/integration/errors/missing-engine/node_modules/@prisma/client
-      /client/src/__tests__/integration/errors/missing-engine/node_modules/@prisma/client/runtime
+      /client/src/__tests__/integration/errors/missing-engine/node_modules/@prisma-kb/client
+      /client/src/__tests__/integration/errors/missing-engine/node_modules/@prisma-kb/client/runtime
       /tmp/prisma-engines
       /client/src/__tests__/integration/errors/missing-engine"
   `)

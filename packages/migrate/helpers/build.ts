@@ -7,7 +7,7 @@ void build([
     bundle: true,
     emitTypes: true,
     splitting: true,
-    external: ['@prisma/prisma-schema-wasm'],
+    external: ['@prisma-kb/prisma-schema-wasm'],
     format: 'esm',
     plugins: [esmSplitCodeToCjs],
   },

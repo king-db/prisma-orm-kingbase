@@ -1,5 +1,5 @@
-import { enginesVersion } from '@prisma/engines-version'
 import { getBinaryTargetForCurrentPlatform, getNodeAPIName } from '@prisma/get-platform'
+import { enginesVersion } from '@prisma-kb/engines-version'
 import { createHash } from 'crypto'
 import fs from 'fs/promises'
 import { createServer, Server } from 'http'

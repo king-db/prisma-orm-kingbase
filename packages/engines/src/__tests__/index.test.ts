@@ -1,5 +1,5 @@
-import { enginesVersion } from '@prisma/engines-version'
 import { BinaryType, download } from '@prisma/fetch-engine'
+import { enginesVersion } from '@prisma-kb/engines-version'
 
 import { ensureBinariesExist, getCliQueryEngineBinaryType, getEnginesPath } from '..'
 import { PRISMA_KB_ENGINES_MIRROR } from '../mirror'

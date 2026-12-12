@@ -1,8 +1,8 @@
 import { mockAdapter } from '../../_utils/mock-adapter'
 
-test('driver adapters be used without an engine via @prisma/client/wasm', () => {
+test('driver adapters be used without an engine via @prisma-kb/client/wasm', () => {
   jest.isolateModules(() => {
-    const { PrismaClient } = require('@prisma/client/wasm')
+    const { PrismaClient } = require('@prisma-kb/client/wasm')
 
     const newClient = () =>
       new PrismaClient({
@@ -16,9 +16,9 @@ Please run \`prisma generate\` without \`--no-engine\` to be able to use Prisma 
   })
 })
 
-test('driver adapters cannot be used without an engine via @prisma/client/default', () => {
+test('driver adapters cannot be used without an engine via @prisma-kb/client/default', () => {
   jest.isolateModules(() => {
-    const { PrismaClient } = require('@prisma/client/default')
+    const { PrismaClient } = require('@prisma-kb/client/default')
 
     const newClient = () =>
       new PrismaClient({

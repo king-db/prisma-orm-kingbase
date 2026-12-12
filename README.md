@@ -135,10 +135,10 @@ Once the data model is defined, you can [generate Prisma Client](https://www.pri
 The first step when using Prisma Client is installing its npm package:
 
 ```
-npm install @prisma/client
+npm install @prisma-kb/client
 ```
 
-Note that the installation of this package invokes the `prisma generate` command which reads your Prisma schema and _generates_ the Prisma Client code. The code will be located in `node_modules/.prisma/client`, which is exported by `node_modules/@prisma/client/index.d.ts`.
+Note that the installation of this package invokes the `prisma generate` command which reads your Prisma schema and _generates_ the Prisma Client code. The code will be located in `node_modules/.prisma/client`, which is exported by `node_modules/@prisma-kb/client/index.d.ts`.
 
 After you change your data model, you'll need to manually re-generate Prisma Client to ensure the code inside `node_modules/.prisma/client` gets updated:
 
@@ -157,7 +157,7 @@ Once the Prisma Client is generated, you can import it in your code and send que
 You can import and instantiate Prisma Client as follows:
 
 ```ts
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 
 const prisma = new PrismaClient()
 ```
@@ -165,7 +165,7 @@ const prisma = new PrismaClient()
 or
 
 ```js
-const { PrismaClient } = require('@prisma/client')
+const { PrismaClient } = require('@prisma-kb/client')
 
 const prisma = new PrismaClient()
 ```

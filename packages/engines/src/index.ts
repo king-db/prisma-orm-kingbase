@@ -1,7 +1,7 @@
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines-version'
 import { BinaryType, download } from '@prisma/fetch-engine'
 import type { BinaryTarget } from '@prisma/get-platform'
+import { enginesVersion } from '@prisma-kb/engines-version'
 import path from 'path'
 
 import { configureEnginesMirror } from './mirror'
@@ -51,7 +51,7 @@ export async function ensureBinariesExist() {
   })
 }
 
-export { enginesVersion } from '@prisma/engines-version'
+export { enginesVersion } from '@prisma-kb/engines-version'
 
 /**
  * This annotation is used for `node-file-trace`

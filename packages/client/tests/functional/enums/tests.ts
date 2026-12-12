@@ -2,7 +2,7 @@ import { expectTypeOf } from 'expect-type'
 
 import testMatrix from './_matrix'
 // @ts-ignore
-import type * as imports from './node_modules/@prisma/client'
+import type * as imports from './node_modules/@prisma-kb/client'
 
 declare let prisma: imports.PrismaClient
 declare let loaded: {

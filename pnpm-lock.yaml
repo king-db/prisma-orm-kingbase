@@ -20,7 +20,7 @@ importers:
       '@microsoft/api-extractor':
         specifier: 7.47.7
         version: 7.47.7(@types/node@20.12.7)
-      '@prisma/engines':
+      '@prisma-kb/engines':
         specifier: workspace:*
         version: link:packages/engines
       '@sindresorhus/slugify':
@@ -203,7 +203,7 @@ importers:
 
   packages/accelerate-contract:
     devDependencies:
-      '@prisma/client':
+      '@prisma-kb/client':
         specifier: workspace:*
         version: link:../client
 
@@ -343,6 +343,9 @@ importers:
       '@planetscale/database':
         specifier: 1.18.0
         version: 1.18.0
+      '@prisma-kb/client':
+        specifier: workspace:*
+        version: link:../client
       '@prisma/adapter-d1':
         specifier: workspace:*
         version: link:../adapter-d1
@@ -361,9 +364,6 @@ importers:
       '@prisma/adapter-planetscale':
         specifier: workspace:*
         version: link:../adapter-planetscale
-      '@prisma/client':
-        specifier: workspace:*
-        version: link:../client
       '@prisma/pg-worker':
         specifier: workspace:*
         version: link:../pg-worker
@@ -397,7 +397,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@prisma/engines':
+      '@prisma-kb/engines':
         specifier: workspace:*
         version: link:../engines
     optionalDependencies:
@@ -405,7 +405,7 @@ importers:
         specifier: 2.3.3
         version: 2.3.3
     devDependencies:
-      '@prisma/client':
+      '@prisma-kb/client':
         specifier: workspace:*
         version: link:../client
       '@prisma/debug':
@@ -594,6 +594,12 @@ importers:
       '@planetscale/database':
         specifier: 1.18.0
         version: 1.18.0
+      '@prisma-kb/engines':
+        specifier: workspace:*
+        version: link:../engines
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/adapter-d1':
         specifier: workspace:*
         version: link:../adapter-d1
@@ -618,12 +624,6 @@ importers:
       '@prisma/driver-adapter-utils':
         specifier: workspace:*
         version: link:../driver-adapter-utils
-      '@prisma/engines':
-        specifier: workspace:*
-        version: link:../engines
-      '@prisma/engines-version':
-        specifier: workspace:*
-        version: link:../engines-version
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -864,12 +864,12 @@ importers:
 
   packages/engines:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: workspace:*
-        version: link:../engines-version
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -903,12 +903,12 @@ importers:
 
   packages/fetch-engine:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: workspace:*
-        version: link:../engines-version
       '@prisma/get-platform':
         specifier: workspace:*
         version: link:../get-platform
@@ -1216,12 +1216,15 @@ importers:
 
   packages/internals:
     dependencies:
+      '@prisma-kb/engines':
+        specifier: workspace:*
+        version: link:../engines
+      '@prisma-kb/prisma-schema-wasm':
+        specifier: link:../../../prisma-engines-v5/target/prisma-schema-wasm
+        version: link:../../../prisma-engines-v5/target/prisma-schema-wasm
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines':
-        specifier: workspace:*
-        version: link:../engines
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -1231,9 +1234,6 @@ importers:
       '@prisma/get-platform':
         specifier: workspace:*
         version: link:../get-platform
-      '@prisma/prisma-schema-wasm':
-        specifier: link:../../../prisma-engines-v5/target/prisma-schema-wasm
-        version: link:../../../prisma-engines-v5/target/prisma-schema-wasm
       '@prisma/schema-files-loader':
         specifier: workspace:*
         version: link:../schema-files-loader
@@ -1400,12 +1400,12 @@ importers:
 
   packages/migrate:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: workspace:*
-        version: link:../engines-version
       '@prisma/generator-helper':
         specifier: workspace:*
         version: link:../generator-helper
@@ -1558,7 +1558,7 @@ importers:
 
   packages/schema-files-loader:
     dependencies:
-      '@prisma/prisma-schema-wasm':
+      '@prisma-kb/prisma-schema-wasm':
         specifier: link:../../../prisma-engines-v5/target/prisma-schema-wasm
         version: link:../../../prisma-engines-v5/target/prisma-schema-wasm
       fs-extra:

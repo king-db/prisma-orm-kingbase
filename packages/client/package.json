@@ -1,5 +1,5 @@
 {
-  "name": "@prisma/client",
+  "name": "@prisma-kb/client",
   "version": "0.0.0",
   "description": "Prisma Client is an auto-generated, type-safe and modern JavaScript/TypeScript ORM for Node.js that's tailored to your data. Supports PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server, SQLite & MongoDB databases.",
   "keywords": [
@@ -198,8 +198,8 @@
     "@prisma/adapter-planetscale": "workspace:*",
     "@prisma/debug": "workspace:*",
     "@prisma/driver-adapter-utils": "workspace:*",
-    "@prisma/engines": "workspace:*",
-    "@prisma/engines-version": "workspace:*",
+    "@prisma-kb/engines": "workspace:*",
+    "@prisma-kb/engines-version": "workspace:*",
     "@prisma/fetch-engine": "workspace:*",
     "@prisma/generator-helper": "workspace:*",
     "@prisma/get-platform": "workspace:*",

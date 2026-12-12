@@ -104,7 +104,7 @@ async function main() {
     console.error(
       `${c.yellow(
         'warning',
-      )} In order to use "@prisma/client", please install Prisma CLI. You can install it with "npm add -D prisma-kb".`,
+      )} In order to use "@prisma-kb/client", please install Prisma CLI. You can install it with "npm add -D prisma-kb".`,
     )
   }
 }
@@ -123,7 +123,7 @@ function getLocalPackagePath() {
 async function isInstalledGlobally() {
   try {
     const result = await exec('prisma-kb -v')
-    if (result.stdout.includes('@prisma/client')) {
+    if (result.stdout.includes('@prisma-kb/client')) {
       return true
     } else {
       console.error(
@@ -141,7 +141,9 @@ if (!process.env.PRISMA_SKIP_POSTINSTALL_GENERATE) {
       if (e.stderr) {
         if (e.stderr.includes(`Can't find schema.prisma`)) {
           console.error(
-            `${c.yellow('warning')} @prisma/client needs a ${c.bold('schema.prisma')} to function, but couldn't find it.
+            `${c.yellow('warning')} @prisma-kb/client needs a ${c.bold(
+              'schema.prisma',
+            )} to function, but couldn't find it.
         Please either create one manually or use ${c.bold('prisma-kb init')}.
         Once you created it, run ${c.bold('prisma-kb generate')}.
         To keep Prisma related things separate, we recommend creating it in a subfolder called ${c.underline(

@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@prisma/debug": "workspace:*",
-    "@prisma/engines-version": "workspace:*",
+    "@prisma-kb/engines-version": "workspace:*",
     "@prisma/get-platform": "workspace:*"
   },
   "scripts": {

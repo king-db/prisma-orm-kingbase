@@ -8,14 +8,14 @@ const debug = Debug('prisma:generator')
 const realPath = fs.promises.realpath
 
 /**
- * Tries to find a `@prisma/client` that is next to the `prisma-kb` CLI
+ * Tries to find a `@prisma-kb/client` that is next to the `prisma-kb` CLI
  * @param baseDir from where to start looking from
- * @returns `@prisma/client` location
+ * @returns `@prisma-kb/client` location
  */
 export async function findPrismaClientDir(baseDir: string) {
   const resolveOpts = { basedir: baseDir, preserveSymlinks: true }
   const CLIDir = await resolvePkg('prisma-kb', resolveOpts)
-  const clientDir = await resolvePkg('@prisma/client', resolveOpts)
+  const clientDir = await resolvePkg('@prisma-kb/client', resolveOpts)
   const resolvedClientDir = clientDir && (await realPath(clientDir))
 
   debug('prismaCLIDir', CLIDir)

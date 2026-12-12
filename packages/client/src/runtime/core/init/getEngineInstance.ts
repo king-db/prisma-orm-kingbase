@@ -71,7 +71,7 @@ export function getEngineInstance({ copyEngine = true }: GetPrismaClientConfig, 
     throw new PrismaClientValidationError(message.join('\n'), { clientVersion: engineConfig.clientVersion })
   }
 
-  // TODO: one day we may want to completely deprecate `@prisma/client/edge` in favor of wasm build
+  // TODO: one day we may want to completely deprecate `@prisma-kb/client/edge` in favor of wasm build
   // TODO: After having moved the DataProxyEngine to Accelerate
   // - Replace DataProxyEngine with AccelerateEngine via `@prisma/extension-accelerate`
   // - Delete DataProxyEngine and all related files

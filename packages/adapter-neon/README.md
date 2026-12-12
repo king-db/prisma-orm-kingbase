@@ -49,7 +49,7 @@ Update your Prisma Client instance to use the Neon serverless driver using a Web
 // Import needed packages
 import { Pool, neonConfig } from '@neondatabase/serverless'
 import { PrismaNeon } from '@prisma/adapter-neon'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 import ws from 'ws'
 
 // Setup

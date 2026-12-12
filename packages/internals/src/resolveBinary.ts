@@ -1,6 +1,6 @@
-import { getEnginesPath } from '@prisma/engines'
 import { BinaryType, engineEnvVarMap, getBinaryEnvVarPath } from '@prisma/fetch-engine'
 import { getBinaryTargetForCurrentPlatform, getNodeAPIName } from '@prisma/get-platform'
+import { getEnginesPath } from '@prisma-kb/engines'
 import * as TE from 'fp-ts/TaskEither'
 import fs from 'fs'
 import { ensureDir } from 'fs-extra'
@@ -54,7 +54,7 @@ export async function resolveBinary(name: BinaryType, proposedPath?: string): Pr
     return maybeCopyToTmp(prismaPath3)
   }
 
-  // TODO for ?? / needed to come from @prisma/client/generator-build to @prisma/client/runtime
+  // TODO for ?? / needed to come from @prisma-kb/client/generator-build to @prisma-kb/client/runtime
   const prismaPath4 = path.join(__dirname, '../runtime', binaryName)
   if (fs.existsSync(prismaPath4)) {
     return maybeCopyToTmp(prismaPath4)

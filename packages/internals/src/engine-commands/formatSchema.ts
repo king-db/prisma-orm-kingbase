@@ -77,7 +77,7 @@ function handleFormatPanic<T>(tryCb: () => T, { schemas }: FormatSchemaParams) {
     const panic = new RustPanic(
       /* message */ message,
       /* rustStack */ stack,
-      /* request */ '@prisma/prisma-schema-wasm format',
+      /* request */ '@prisma-kb/prisma-schema-wasm format',
       ErrorArea.FMT_CLI,
       /* schemaPath */ debugMultipleSchemaPaths(schemas),
       /* schema */ schemas,

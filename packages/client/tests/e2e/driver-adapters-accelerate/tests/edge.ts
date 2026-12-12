@@ -1,8 +1,8 @@
 import { mockAdapter } from '../../_utils/mock-adapter'
 
-test('driver adapters cannot be used via @prisma/client/edge', () => {
+test('driver adapters cannot be used via @prisma-kb/client/edge', () => {
   jest.isolateModules(() => {
-    const { PrismaClient } = require('@prisma/client/edge')
+    const { PrismaClient } = require('@prisma-kb/client/edge')
 
     const newClient = () =>
       new PrismaClient({

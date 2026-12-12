@@ -20,15 +20,15 @@ importers:
       '@prisma/adapter-libsql':
         specifier: /tmp/prisma-adapter-libsql-0.0.0.tgz
         version: file:../../tmp/prisma-adapter-libsql-0.0.0.tgz(@libsql/client@0.8.0)
-      '@prisma/client':
-        specifier: /tmp/prisma-client-0.0.0.tgz
-        version: file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
+      '@prisma-kb/client':
+        specifier: /tmp/prisma-kb-client-0.0.0.tgz
+        version: file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
       '@prisma/extension-accelerate':
         specifier: 1.2.1
-        version: 1.2.1(@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))
+        version: 1.2.1(@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))
       '@prisma/extension-read-replicas':
         specifier: 0.3.0
-        version: 0.3.0(@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))
+        version: 0.3.0(@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))
       db:
         specifier: link:custom
         version: link:custom
@@ -386,8 +386,8 @@ packages:
     peerDependencies:
       '@libsql/client': ^0.3.5 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0
 
-  '@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz':
-    resolution: {integrity: sha512-3cZ/8llsYw9iiMQdwSR47jtm/0LCqlIv53iblWHmSZmA3r6fTBFPSYwTKTbvTAltyuVMUJFT0Kv6lbxNQ/aE8g==, tarball: file:../../tmp/prisma-client-0.0.0.tgz}
+  '@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz':
+    resolution: {integrity: sha512-3cZ/8llsYw9iiMQdwSR47jtm/0LCqlIv53iblWHmSZmA3r6fTBFPSYwTKTbvTAltyuVMUJFT0Kv6lbxNQ/aE8g==, tarball: file:../../tmp/prisma-kb-client-0.0.0.tgz}
     version: 0.0.0
     engines: {node: '>=16.13'}
     peerDependencies:
@@ -404,11 +404,11 @@ packages:
     resolution: {integrity: sha512-wXngMyVf72pH6BrnSh6JM2R0IQdyNvw7gnsPI3sUMYd0KtT3dZXy/Qjw2jfKECRXnVZWBcyIKHtrU7N3LYYYRA==, tarball: file:../../tmp/prisma-driver-adapter-utils-0.0.0.tgz}
     version: 0.0.0
 
-  '@prisma/engines-version@5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac':
+  '@prisma-kb/engines-version@5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac':
     resolution: {integrity: sha512-YpZGn3pErGiXcx+d/B8BHLcCdS+242yaPcXMGygkOlsraoYaRQ0nENCsB8RdZ6Pj05sj3IkOpOT0ZL/2mWxPcg==}
 
-  '@prisma/engines@file:../../tmp/prisma-engines-0.0.0.tgz':
-    resolution: {integrity: sha512-FlOQzscEygOGxotQzktbgw0pdatolpvhI6JL8T15jKco389ht9tJsyfvoAs11cK3bgUreUCyNDLFiKzjaJzEEQ==, tarball: file:../../tmp/prisma-engines-0.0.0.tgz}
+  '@prisma-kb/engines@file:../../tmp/prisma-kb-engines-0.0.0.tgz':
+    resolution: {integrity: sha512-FlOQzscEygOGxotQzktbgw0pdatolpvhI6JL8T15jKco389ht9tJsyfvoAs11cK3bgUreUCyNDLFiKzjaJzEEQ==, tarball: file:../../tmp/prisma-kb-engines-0.0.0.tgz}
     version: 0.0.0
 
   '@prisma/extension-accelerate@1.2.1':
@@ -416,13 +416,13 @@ packages:
     version: 1.2.1
     engines: {node: '>=16'}
     peerDependencies:
-      '@prisma/client': '>=4.16.1'
+      '@prisma-kb/client': '>=4.16.1'
 
   '@prisma/extension-read-replicas@0.3.0':
     resolution: {integrity: sha512-F9+rSmYday6GT2qjhJtkZcBOpLO5LtpvFcMGqrBDHf+78LEdSuxfFjOxYlNuqk4B+th62yxpbhfpmB9/Mca14Q==}
     version: 0.3.0
     peerDependencies:
-      '@prisma/client': ^5.2.0
+      '@prisma-kb/client': ^5.2.0
 
   '@prisma/fetch-engine@file:../../tmp/prisma-fetch-engine-0.0.0.tgz':
     resolution: {integrity: sha512-fEqMdCTik85ERoU1xYxa7F+lFg4h0WFTR74rVCW1Po8HTxf+ubLsKoz6v+ibzBrHZccLBWw3zrovPC0NY1KokQ==, tarball: file:../../tmp/prisma-fetch-engine-0.0.0.tgz}
@@ -1828,7 +1828,7 @@ snapshots:
       '@prisma/driver-adapter-utils': file:../../tmp/prisma-driver-adapter-utils-0.0.0.tgz
       async-mutex: 0.5.0
 
-  '@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)':
+  '@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)':
     optionalDependencies:
       prisma: file:../../tmp/prisma-0.0.0.tgz
 
@@ -1838,27 +1838,27 @@ snapshots:
     dependencies:
       '@prisma/debug': file:../../tmp/prisma-debug-0.0.0.tgz
 
-  '@prisma/engines-version@5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac': {}
+  '@prisma-kb/engines-version@5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac': {}
 
-  '@prisma/engines@file:../../tmp/prisma-engines-0.0.0.tgz':
+  '@prisma-kb/engines@file:../../tmp/prisma-kb-engines-0.0.0.tgz':
     dependencies:
       '@prisma/debug': file:../../tmp/prisma-debug-0.0.0.tgz
-      '@prisma/engines-version': 5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac
+      '@prisma-kb/engines-version': 5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac
       '@prisma/fetch-engine': file:../../tmp/prisma-fetch-engine-0.0.0.tgz
       '@prisma/get-platform': file:../../tmp/prisma-get-platform-0.0.0.tgz
 
-  '@prisma/extension-accelerate@1.2.1(@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))':
+  '@prisma/extension-accelerate@1.2.1(@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))':
     dependencies:
-      '@prisma/client': file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
+      '@prisma-kb/client': file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
 
-  '@prisma/extension-read-replicas@0.3.0(@prisma/client@file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))':
+  '@prisma/extension-read-replicas@0.3.0(@prisma-kb/client@file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz))':
     dependencies:
-      '@prisma/client': file:../../tmp/prisma-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
+      '@prisma-kb/client': file:../../tmp/prisma-kb-client-0.0.0.tgz(prisma@file:../../tmp/prisma-0.0.0.tgz)
 
   '@prisma/fetch-engine@file:../../tmp/prisma-fetch-engine-0.0.0.tgz':
     dependencies:
       '@prisma/debug': file:../../tmp/prisma-debug-0.0.0.tgz
-      '@prisma/engines-version': 5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac
+      '@prisma-kb/engines-version': 5.21.0-31.00f0d739277ee51ca227615ad3f1c4c36eeae0ac
       '@prisma/get-platform': file:../../tmp/prisma-get-platform-0.0.0.tgz
 
   '@prisma/get-platform@file:../../tmp/prisma-get-platform-0.0.0.tgz':
@@ -2750,7 +2750,7 @@ snapshots:
 
   prisma@file:../../tmp/prisma-0.0.0.tgz:
     dependencies:
-      '@prisma/engines': file:../../tmp/prisma-engines-0.0.0.tgz
+      '@prisma-kb/engines': file:../../tmp/prisma-kb-engines-0.0.0.tgz
     optionalDependencies:
       fsevents: 2.3.3
 

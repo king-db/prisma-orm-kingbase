@@ -1,7 +1,7 @@
 import Debug from '@prisma/debug'
-import { getEnginesPath } from '@prisma/engines'
 import { BinaryTarget, getBinaryTargetForCurrentPlatform, getNodeAPIName } from '@prisma/get-platform'
 import { chmodPlusX, ClientEngineType } from '@prisma/internals'
+import { getEnginesPath } from '@prisma-kb/engines'
 import fs from 'fs'
 import path from 'path'
 

@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@prisma/client':
-        specifier: /tmp/prisma-client-0.0.0.tgz
-        version: file:../../../../../../../../../../tmp/prisma-client-0.0.0.tgz(prisma@0.0.0)
+      '@prisma-kb/client':
+        specifier: /tmp/prisma-kb-client-0.0.0.tgz
+        version: file:../../../../../../../../../../tmp/prisma-kb-client-0.0.0.tgz(prisma@0.0.0)
       next:
         specifier: 14.2.8
         version: 14.2.8(react-dom@18.3.1)(react@18.3.1)
@@ -225,7 +225,7 @@ packages:
       fastq: 1.17.1
     dev: false
 
-  /@prisma/engines-version@5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7:
+  /@prisma-kb/engines-version@5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7:
     resolution: {integrity: sha512-eYEw5NURBuh5Lcvm1+JnxKVKwgQxhAceA9kTVtl5mfd5R6ajfaMYY3bKOhhMmg0GQqV3QR4W3sycj4E4/f7NWw==}
 
   /@rollup/pluginutils@4.2.1:
@@ -2171,14 +2171,14 @@ packages:
     hasBin: true
     requiresBuild: true
     dependencies:
-      '@prisma/engines': file:../../../../../../../../../../tmp/prisma-engines-0.0.0.tgz
+      '@prisma-kb/engines': file:../../../../../../../../../../tmp/prisma-kb-engines-0.0.0.tgz
     optionalDependencies:
       fsevents: 2.3.3
 
-  file:../../../../../../../../../../tmp/prisma-client-0.0.0.tgz(prisma@0.0.0):
-    resolution: {integrity: sha512-jhnEYKqM6iJYVaiZIPbGOtT3dgw3AbOla8iptWeJvhU8iI49In42hohBwg3ytQqXdjQUGGp4D5oQymG1QKRTfA==, tarball: file:../../../../../../../../../../tmp/prisma-client-0.0.0.tgz}
-    id: file:../../../../../../../../../../tmp/prisma-client-0.0.0.tgz
-    name: '@prisma/client'
+  file:../../../../../../../../../../tmp/prisma-kb-client-0.0.0.tgz(prisma@0.0.0):
+    resolution: {integrity: sha512-jhnEYKqM6iJYVaiZIPbGOtT3dgw3AbOla8iptWeJvhU8iI49In42hohBwg3ytQqXdjQUGGp4D5oQymG1QKRTfA==, tarball: file:../../../../../../../../../../tmp/prisma-kb-client-0.0.0.tgz}
+    id: file:../../../../../../../../../../tmp/prisma-kb-client-0.0.0.tgz
+    name: '@prisma-kb/client'
     version: 0.0.0
     engines: {node: '>=16.13'}
     requiresBuild: true
@@ -2196,14 +2196,14 @@ packages:
     name: '@prisma/debug'
     version: 0.0.0
 
-  file:../../../../../../../../../../tmp/prisma-engines-0.0.0.tgz:
-    resolution: {integrity: sha512-bEAqhP3whqzdWhWrllXyvo5aPah1gTqUcJxS0F72eif7YlhwMk+lLOgShDDVProSn5S/R7/RnIvwUQGNmhnUYA==, tarball: file:../../../../../../../../../../tmp/prisma-engines-0.0.0.tgz}
-    name: '@prisma/engines'
+  file:../../../../../../../../../../tmp/prisma-kb-engines-0.0.0.tgz:
+    resolution: {integrity: sha512-bEAqhP3whqzdWhWrllXyvo5aPah1gTqUcJxS0F72eif7YlhwMk+lLOgShDDVProSn5S/R7/RnIvwUQGNmhnUYA==, tarball: file:../../../../../../../../../../tmp/prisma-kb-engines-0.0.0.tgz}
+    name: '@prisma-kb/engines'
     version: 0.0.0
     requiresBuild: true
     dependencies:
       '@prisma/debug': file:../../../../../../../../../../tmp/prisma-debug-0.0.0.tgz
-      '@prisma/engines-version': 5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7
+      '@prisma-kb/engines-version': 5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7
       '@prisma/fetch-engine': file:../../../../../../../../../../tmp/prisma-fetch-engine-0.0.0.tgz
       '@prisma/get-platform': file:../../../../../../../../../../tmp/prisma-get-platform-0.0.0.tgz
 
@@ -2213,7 +2213,7 @@ packages:
     version: 0.0.0
     dependencies:
       '@prisma/debug': file:../../../../../../../../../../tmp/prisma-debug-0.0.0.tgz
-      '@prisma/engines-version': 5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7
+      '@prisma-kb/engines-version': 5.20.0-8.c9ff5773c72b821ff6daf2c55dbe3809eae7c2c7
       '@prisma/get-platform': file:../../../../../../../../../../tmp/prisma-get-platform-0.0.0.tgz
 
   file:../../../../../../../../../../tmp/prisma-get-platform-0.0.0.tgz:

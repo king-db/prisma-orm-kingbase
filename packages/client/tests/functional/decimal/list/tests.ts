@@ -1,5 +1,5 @@
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { setupTestSuiteMatrix } from '../../_utils/setupTestSuiteMatrix'
 

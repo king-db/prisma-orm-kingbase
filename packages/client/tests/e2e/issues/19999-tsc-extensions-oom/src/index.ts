@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma-kb/client'
 
 export const extension = Prisma.defineExtension((client) => {
   return client.$extends({

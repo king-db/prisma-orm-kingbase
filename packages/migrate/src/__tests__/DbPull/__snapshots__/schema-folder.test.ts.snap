@@ -28,7 +28,7 @@ model Blog {
 // prisma/schema/config.prisma
 generator client {
   provider        = "prisma-client-js"
-  output          = "@prisma/client"
+  output          = "@prisma-kb/client"
   previewFeatures = ["prismaSchemaFolder"]
 }
 

@@ -4,8 +4,8 @@ import testMatrix from './_matrix'
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 // @ts-ignore this is just for type checks
-declare let prisma: import('@prisma/client').PrismaClient
-declare let Prisma: typeof import('@prisma/client').Prisma
+declare let prisma: import('@prisma-kb/client').PrismaClient
+declare let Prisma: typeof import('@prisma-kb/client').Prisma
 
 testMatrix.setupTestSuite(
   ({ provider, relationMode }, suiteMeta) => {

@@ -18,10 +18,10 @@ Accelerate users. This is why we need to be very careful when changing the
 
 ## How it works
 
-Both `@prisma/client` and `@prisma/extension-accelerate` will both pin this
+Both `@prisma-kb/client` and `@prisma/extension-accelerate` will both pin this
 package to an agreed same specific version (eg. 5.10.0-dev.45). In turn this
 will prevent `@prisma/extension-accelerate` from deviating from the API provided
-by `@prisma/client`, and it will prevent `@prisma/client` from introducing
+by `@prisma-kb/client`, and it will prevent `@prisma-kb/client` from introducing
 backwards incompatible changes to the internal `AccelerateEngineConfig`.
 
 This is one safe-guard to catch breaking changes statically via TypeScript.

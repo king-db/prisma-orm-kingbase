@@ -1,5 +1,5 @@
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from '@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from '@prisma-kb/client'
 
 import testMatrix from './_matrix'
 

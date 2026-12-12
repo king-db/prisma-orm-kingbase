@@ -1,4 +1,4 @@
-import { PrismaClient, user } from '@prisma/client'
+import { PrismaClient, user } from '@prisma-kb/client'
 
 // This file will not be executed, just compiled to check if the typings are valid
 async function main() {

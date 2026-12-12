@@ -1,7 +1,7 @@
-import { enginesVersion } from '@prisma/engines'
 import { download, getCacheDir } from '@prisma/fetch-engine'
 import { getBinaryTargetForCurrentPlatform } from '@prisma/internals'
 import * as miniProxy from '@prisma/mini-proxy'
+import { enginesVersion } from '@prisma-kb/engines'
 import execa from 'execa'
 import { existsSync } from 'fs'
 import { tmpdir } from 'os'

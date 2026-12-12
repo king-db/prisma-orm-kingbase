@@ -46,7 +46,7 @@ suite
     console.log(String(event.target))
   })
   .on('complete', () => {
-    printSize('./node_modules/@prisma/client')
+    printSize('./node_modules/@prisma-kb/client')
     printSize('./node_modules/.prisma/client')
     printSize('./node_modules/.prisma/client/index.d.ts')
     printSize('./node_modules/.prisma/client/index.js')
@@ -60,7 +60,7 @@ suite
     })
     execa.sync(
       'zip',
-      ['-r', 'dotPlusAtPrismaClientFolder.zip', './node_modules/.prisma/client', './node_modules/@prisma/client'],
+      ['-r', 'dotPlusAtPrismaClientFolder.zip', './node_modules/.prisma/client', './node_modules/@prisma-kb/client'],
       {
         stdout: 'pipe',
         cwd: __dirname,

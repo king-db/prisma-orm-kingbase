@@ -39,7 +39,7 @@ const cliLifecyclePlugin: esbuild.Plugin = {
       // TODO: create a glob helper for this to import all the wasm modules having pattern /^@prisma\/.*-wasm$/
       const prismaWasmFile = path.join(
         wasmResolveDir,
-        '@prisma',
+        '@prisma-kb',
         'prisma-schema-wasm',
         'src',
         'prisma_schema_build_bg.wasm',

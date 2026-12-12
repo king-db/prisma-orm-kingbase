@@ -1,5 +1,4 @@
 import Debug from '@prisma/debug'
-import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma/engines'
 import type { DownloadOptions } from '@prisma/fetch-engine'
 import { download } from '@prisma/fetch-engine'
 import type {
@@ -11,6 +10,7 @@ import type {
 } from '@prisma/generator-helper'
 import type { BinaryTarget } from '@prisma/get-platform'
 import { binaryTargets, getBinaryTargetForCurrentPlatform } from '@prisma/get-platform'
+import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 import { bold, gray, green, red, underline, yellow } from 'kleur/colors'
 import pMap from 'p-map'
 import path from 'path'
@@ -74,7 +74,7 @@ export type GetGeneratorOptions = {
  * `Generator` class per generator defined in the schema.prisma file.
  * In other words, this is basically a generator factory function.
  * @param schemaPath Path to schema.prisma
- * @param aliases Aliases like `prisma-client-js` -> `node_modules/@prisma/client/generator-build/index.js`
+ * @param aliases Aliases like `prisma-client-js` -> `node_modules/@prisma-kb/client/generator-build/index.js`
  */
 export async function getGenerators(options: GetGeneratorOptions): Promise<Generator[]> {
   const {

@@ -1,4 +1,4 @@
-import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma/engines'
+import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 
 import { BinaryType, getEngineVersion } from '../..'
 
