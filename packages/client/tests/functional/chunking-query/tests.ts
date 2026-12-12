@@ -118,6 +118,37 @@ testMatrix.setupTestSuite(
         },
       )
 
+      testIf(provider === Providers.KINGBASE_ORACLE).each([32767, 32768])(
+        'budgets additional predicates and applies pagination after batching %i IDs',
+        async (count) => {
+          await createTags(5)
+
+          const tags = await prisma.tag.findMany({
+            where: { id: { in: generatedIds(count), gt: 1, lte: 5 } },
+            orderBy: { id: 'asc' },
+            skip: 1,
+            take: 2,
+          })
+
+          expect(tags.map((tag) => tag.id)).toEqual([3, 4])
+        },
+      )
+
+      testIf(provider === Providers.KINGBASE_ORACLE)(
+        'allows two IN filters within the total parameter limit',
+        async () => {
+          await createTags(5)
+          const ids = generatedIds(16000)
+
+          const tags = await prisma.tag.findMany({
+            where: { OR: [{ id: { in: ids } }, { id: { in: ids } }] },
+            orderBy: { id: 'asc' },
+          })
+
+          expect(tags.map((tag) => tag.id)).toEqual([1, 2, 3, 4, 5])
+        },
+      )
+
       // Chunking mechanism looks flawed with pagination.
       // See https://github.com/prisma/prisma/issues/23733 for more info
       // eslint-disable-next-line jest/no-disabled-tests
@@ -194,6 +225,19 @@ testMatrix.setupTestSuite(
           await expect(selectWith2InFilters(ids)).rejects.toThrow()
         }
       })
+
+      testIf(provider === Providers.KINGBASE_ORACLE && !usingRelationJoins).each(['OR', 'AND'] as const)(
+        'returns P2029 for two MAX-sized IN filters joined by %s',
+        async (operator) => {
+          const ids = generatedIds(MAX_BIND_VALUES)
+
+          await expect(
+            prisma.tag.findMany({
+              where: { [operator]: [{ id: { in: ids } }, { id: { in: ids } }] },
+            }),
+          ).rejects.toMatchObject({ code: 'P2029' })
+        },
+      )
     })
   },
   {
