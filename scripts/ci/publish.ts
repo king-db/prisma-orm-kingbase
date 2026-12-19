@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { dependencies as dependenciesPrismaEnginesPkg } from '@prisma/engines/package.json'
 import slugify from '@sindresorhus/slugify'
 import { IncomingWebhook } from '@slack/webhook'
 import arg from 'arg'
@@ -11,6 +10,8 @@ import globby from 'globby'
 import { blue, bold, cyan, dim, magenta, red, underline } from 'kleur/colors'
 import pRetry from 'p-retry'
 import semver from 'semver'
+
+import { prisma as engineMetadata } from '../../packages/engines-version/package.json'
 
 const onlyPackages = process.env.ONLY_PACKAGES ? process.env.ONLY_PACKAGES.split(',') : null
 const skipPackages = process.env.SKIP_PACKAGES ? process.env.SKIP_PACKAGES.split(',') : null
@@ -612,7 +613,7 @@ Check them out at https://github.com/prisma/ecosystem-tests/actions?query=workfl
     const enginesCommitHash = getEnginesCommitHash()
     const enginesCommitInfo = await getCommitInfo('prisma-engines', enginesCommitHash)
     const prismaCommitHash = await getLatestCommitHash('.')
-    const prismaCommitInfo = await getCommitInfo('prisma', prismaCommitHash)
+    const prismaCommitInfo = await getCommitInfo('prisma-v7', prismaCommitHash)
 
     if (typeof process.env.GITHUB_OUTPUT == 'string' && process.env.GITHUB_OUTPUT.length > 0) {
       fs.appendFileSync(process.env.GITHUB_OUTPUT, `enginesCommitHash=${enginesCommitHash}\n`)
@@ -633,12 +634,11 @@ Check them out at https://github.com/prisma/ecosystem-tests/actions?query=workfl
   }
 }
 
-function getEnginesCommitHash(): string {
-  const npmEnginesVersion = dependenciesPrismaEnginesPkg['@prisma/engines-version']
-  const sha1Pattern = /\b[0-9a-f]{5,40}\b/
-  const commitHash = npmEnginesVersion.match(sha1Pattern)![0]
-
-  return commitHash
+export function getEnginesCommitHash(): string {
+  // Workspace dependencies contain "workspace:*". The mirror revision lives in the version package.
+  const hash = engineMetadata.enginesVersion
+  if (!/^[0-9a-f]{40}$/i.test(hash)) throw new Error('Invalid @prisma-kb/engines-version revision')
+  return hash
 }
 
 /**
@@ -922,16 +922,16 @@ async function sendSlackMessage({ version, enginesCommitInfo, prismaCommitInfo, 
   }
 
   await webhook.send(
-    `${dryRunStr}<https://www.npmjs.com/package/prisma/v/${version}|prisma@${version}> has just been released. Install via \`npm i -g prisma@${version}\` or \`npx prisma@${version}\`
+    `${dryRunStr}<https://www.npmjs.com/package/prisma-kb/v/${version}|prisma-kb@${version}> has just been released. Install via \`npm i -g prisma-kb@${version}\` or \`npx prisma-kb@${version}\`
 What's shipped:
-\`prisma/prisma\`
-<https://github.com/prisma/prisma/commit/${prismaCommitInfo.hash}|${
+\`lifeng5210/prisma-v7\`
+<https://github.com/lifeng5210/prisma-v7/commit/${prismaCommitInfo.hash}|${
       prismaLines[0]
     }\t\t\t\t-  ${prismaCommitInfo.hash.slice(0, 7)}>
 ${prismaLines.join('\n')}${prismaLines.length > 1 ? '\n' : ''}${authoredByString(prismaCommitInfo.author)}
 
-\`prisma/prisma-engines\`
-<https://github.com/prisma/prisma-engines/commit/${enginesCommitInfo.hash}|${
+\`lifeng5210/prisma-engines\`
+<https://github.com/lifeng5210/prisma-engines/commit/${enginesCommitInfo.hash}|${
       enginesLines[0]
     }\t\t\t\t-  ${enginesCommitInfo.hash.slice(0, 7)}>
 ${enginesLines.join('\n')}${enginesLines.length > 1 ? '\n' : ''}${authoredByString(enginesCommitInfo.author)}`,
@@ -963,7 +963,7 @@ type GitHubCommitInfo = {
 async function getCommitInfo(repo: string, hash: string): Promise<CommitInfo> {
   // Example https://api.github.com/repos/prisma/prisma/commits/9d23845e98e34ec97f3013f5c2a3f85f57a828e2
   // Doc https://docs.github.com/en/free-pro-team@latest/rest/commits/commits?apiVersion=2022-11-28#get-a-commit
-  const response = await fetch(`https://api.github.com/repos/prisma/${repo}/commits/${hash}`)
+  const response = await fetch(`https://api.github.com/repos/lifeng5210/${repo}/commits/${hash}`)
   const jsonData = (await response.json()) as GitHubCommitInfo
 
   return {

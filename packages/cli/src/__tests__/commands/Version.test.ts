@@ -2,7 +2,6 @@ import { jestConsoleContext, jestContext } from '@prisma/get-platform'
 import { enginesVersion } from '@prisma-kb/engines'
 import { version as typeScriptVersion } from 'typescript'
 
-import clientPackageJson from '../../../../client/package.json'
 import packageJson from '../../../package.json'
 
 const ctx = jestContext.new().add(jestConsoleContext()).assemble()
@@ -13,7 +12,7 @@ describe('version', () => {
     const data = await ctx.cli('version')
     expect(data.exitCode).toBe(0)
     expect(cleanSnapshot(data.stdout)).toMatchInlineSnapshot(`
-      "prisma               : 0.0.0
+      "prisma-kb            : CLI_VERSION
       @prisma-kb/client    : CLIENT_VERSION
       Operating System     : OS
       Architecture         : ARCHITECTURE
@@ -76,7 +75,9 @@ function cleanSnapshot(str: string, versionOverride?: string): string {
   str = str.replace(new RegExp('(Operating System\\s+:).*', 'g'), '$1 OS')
   str = str.replace(new RegExp('(Architecture\\s+:).*', 'g'), '$1 ARCHITECTURE')
   str = str.replace(new RegExp('workspace:\\*', 'g'), 'ENGINE_VERSION')
-  str = str.replace(clientPackageJson.version, 'CLIENT_VERSION')
+  str = str.replace(/(prisma-kb\s+:) .*/g, '$1 CLI_VERSION')
+  str = str.replace(/(@prisma-kb\/client\s+:) .*/g, '$1 CLIENT_VERSION')
+  str = str.replace(/, resolved by PRISMA_SCHEMA_ENGINE_BINARY/g, '')
   str = str.replace(new RegExp(process.version, 'g'), 'NODEJS_VERSION')
   str = str.replace(new RegExp(`(TypeScript\\s+:) ${typeScriptVersion}`, 'g'), '$1 TYPESCRIPT_VERSION')
 

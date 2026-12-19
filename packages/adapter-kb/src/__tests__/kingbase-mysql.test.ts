@@ -114,14 +114,11 @@ test.skipIf(!process.env.TEST_KINGBASE_MYSQL_URI).each([false, true])(
           })
         }
         const result = await transaction.queryRaw(sqlQuery(`SELECT value FROM \`${table}\` ORDER BY id`))
-        expect(result.columnTypes).toEqual([width === 1 ? ColumnTypeEnum.Boolean : ColumnTypeEnum.Bytes])
+        expect(result.columnTypes).toEqual([ColumnTypeEnum.Bytes])
         const zero = Buffer.alloc(Math.ceil(width / 8))
         const one = Buffer.from(zero)
         one[one.length - 1] = 1
-        const expected =
-          width === 1
-            ? [[false], [false], [true], [true], [true], [null]]
-            : [[zero], [zero], [one], [one], [maxBytes], [null]]
+        const expected = [[zero], [zero], [one], [one], [maxBytes], [null]]
         if (width === 64) expected.push([Buffer.from([0, 0, 0, 0, 0, 6, 107, 58])])
         expect(result.rows).toEqual(expected)
         const bitType = { scalarType: 'bytes', dbType, arity: 'scalar' } as const
@@ -363,7 +360,8 @@ describe('PrismaKbMysqlAdapterFactory', () => {
   })
 
   test('executes a query through an externally supplied pool', async () => {
-    const { pool } = createPool()
+    const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ fields: [{ name: 'id', dataTypeID: 23 }], rows: [[1]] })
     const adapter = await new PrismaKbMysqlAdapterFactory(pool).connect()
 
     await expect(adapter.queryRaw(query)).resolves.toEqual({
@@ -371,13 +369,16 @@ describe('PrismaKbMysqlAdapterFactory', () => {
       columnTypes: [ColumnTypeEnum.Int32],
       rows: [[1]],
     })
-    expect(pool.query).toHaveBeenCalledWith({
+    expect(connection.query).toHaveBeenCalledWith({
       text: 'SELECT id FROM `UserTest` WHERE id = $1',
       values: [1],
       rowMode: 'array',
       types: expect.objectContaining({ getTypeParser: expect.any(Function) }),
     })
-    const config = pool.query.mock.calls[0][0]
+    const config = connection.query.mock.calls[0][0]
+    for (const oid of [1082, 1114, 7944, 7952, 7954]) {
+      expect(config.types.getTypeParser(oid, 'text')('2026-03-08 02:30:00')).toBe('2026-03-08 02:30:00')
+    }
     for (const oid of [114, 3802, 4802, 7024]) {
       expect(config.types.getTypeParser(oid, 'text')('"123"')).toBe('"123"')
     }
@@ -398,7 +399,7 @@ describe('PrismaKbMysqlAdapterFactory', () => {
     expect(pool.connect).not.toHaveBeenCalled()
     expect(pool.query).not.toHaveBeenCalled()
     expect(connection.query).not.toHaveBeenCalled()
-    pool.query.mockResolvedValueOnce({ fields: [{ name: 'items', dataTypeID: 1007 }], rows: [], rowCount: 0 })
+    connection.query.mockResolvedValueOnce({ fields: [{ name: 'items', dataTypeID: 1007 }], rows: [], rowCount: 0 })
     await expect(
       adapter.queryRaw({ sql: 'SELECT ARRAY[1] WHERE false', args: [], argTypes: [] }),
     ).rejects.toMatchObject({ cause: { kind: 'UnsupportedNativeDataType', type: 'int4_array' } })
@@ -407,6 +408,7 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
   test('configures every external pool connection with the selected schema', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     connection.query.mockResolvedValueOnce({ fields: [], rows: [], rowCount: 0 }).mockResolvedValueOnce({
       fields: [{ name: 'id', dataTypeID: 23 }],
       rows: [[1]],
@@ -417,12 +419,17 @@ describe('PrismaKbMysqlAdapterFactory', () => {
     await expect(adapter.queryRaw(query)).resolves.toMatchObject({ rows: [[1]] })
 
     expect(pool.query).not.toHaveBeenCalled()
-    expect(connection.query).toHaveBeenNthCalledWith(1, 'SET search_path TO "app_schema"')
-    expect(connection.query).toHaveBeenNthCalledWith(2, {
+    expect(connection.query).toHaveBeenNthCalledWith(2, 'SET search_path TO "app_schema"')
+    expect(connection.query).toHaveBeenNthCalledWith(3, {
       text: 'SELECT id FROM `UserTest` WHERE id = $1',
       values: [1],
       rowMode: 'array',
       types: expect.objectContaining({ getTypeParser: expect.any(Function) }),
+    })
+    expect(connection.query).toHaveBeenLastCalledWith({
+      text: "SELECT set_config('search_path', $1, false)",
+      values: ['"$user", public'],
+      rowMode: 'array',
     })
     expect(connection.release).toHaveBeenCalledOnce()
     expect(adapter.underlyingDriver()).toBe(pool)
@@ -430,6 +437,7 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
   test('reads LAST_INSERT_ID on the same connection as a pooled insert', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     connection.query
       .mockResolvedValueOnce({ fields: [], rows: [], rowCount: 0 })
       .mockResolvedValueOnce({ fields: [], rows: [], rowCount: 1 })
@@ -449,14 +457,14 @@ describe('PrismaKbMysqlAdapterFactory', () => {
     ).resolves.toMatchObject({ lastInsertId: '42' })
 
     expect(pool.query).not.toHaveBeenCalled()
-    expect(connection.query).toHaveBeenNthCalledWith(1, 'SET search_path TO "app_schema"')
-    expect(connection.query).toHaveBeenNthCalledWith(2, {
+    expect(connection.query).toHaveBeenNthCalledWith(2, 'SET search_path TO "app_schema"')
+    expect(connection.query).toHaveBeenNthCalledWith(3, {
       text: 'INSERT INTO `UserTest` (`id`) VALUES ($1)',
       values: [1],
       rowMode: 'array',
       types: expect.objectContaining({ getTypeParser: expect.any(Function) }),
     })
-    expect(connection.query).toHaveBeenNthCalledWith(3, {
+    expect(connection.query).toHaveBeenNthCalledWith(4, {
       text: 'SELECT LAST_INSERT_ID()',
       values: [],
       rowMode: 'array',
@@ -466,6 +474,7 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
   test('discards the pooled connection when LAST_INSERT_ID fails', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     const error = Object.assign(new Error('connection reset'), {
       code: 'ECONNRESET',
       errno: -104,
@@ -537,10 +546,11 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
   test('starts and releases a transaction connection', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     const adapter = await new PrismaKbMysqlAdapterFactory(pool, { schema: 'app_schema' }).connect()
     const transaction = await adapter.startTransaction('READ COMMITTED')
 
-    expect(connection.query).toHaveBeenNthCalledWith(1, 'SET search_path TO "app_schema"')
+    expect(connection.query).toHaveBeenNthCalledWith(2, 'SET search_path TO "app_schema"')
     expect(connection.query).toHaveBeenCalledWith({
       text: 'BEGIN',
       values: [],
@@ -592,6 +602,7 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
   test('reads LAST_INSERT_ID on the active transaction connection without reconnecting it', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     connection.query
       .mockResolvedValueOnce({ fields: [], rows: [], rowCount: 0 })
       .mockResolvedValueOnce({ fields: [], rows: [], rowCount: 0 })
@@ -615,13 +626,13 @@ describe('PrismaKbMysqlAdapterFactory', () => {
 
     expect(pool.connect).toHaveBeenCalledOnce()
     expect(connection.connect).not.toHaveBeenCalled()
-    expect(connection.query).toHaveBeenNthCalledWith(4, {
+    expect(connection.query).toHaveBeenNthCalledWith(5, {
       text: 'INSERT INTO `UserTest` (`id`) VALUES ($1)',
       values: [1],
       rowMode: 'array',
       types: expect.objectContaining({ getTypeParser: expect.any(Function) }),
     })
-    expect(connection.query).toHaveBeenNthCalledWith(5, {
+    expect(connection.query).toHaveBeenNthCalledWith(6, {
       text: 'SELECT LAST_INSERT_ID()',
       values: [],
       rowMode: 'array',
@@ -682,8 +693,8 @@ describe('PrismaKbMysqlAdapterFactory', () => {
   })
 
   test('retains the original unique violation when an autocommit metadata lookup fails', async () => {
-    const { pool } = createPool()
-    pool.query
+    const { pool, connection } = createPool()
+    connection.query
       .mockRejectedValueOnce({
         severity: 'ERROR',
         code: '23505',
@@ -789,3 +800,15 @@ test.skipIf(!process.env.TEST_KINGBASE_MYSQL_URI)(
     }
   },
 )
+
+test('reads sql_mode on the same client for ambiguous backslashes', async () => {
+  const { pool, connection } = createPool()
+  connection.query.mockResolvedValueOnce({ rows: [['ANSI_QUOTES, NO_BACKSLASH_ESCAPES']] })
+  const adapter = await new PrismaKbMysqlAdapterFactory(pool).connect()
+  await adapter.queryRaw({ ...query, sql: "SELECT 'C:\\', ?" })
+  expect(connection.query).toHaveBeenLastCalledWith(expect.objectContaining({ text: "SELECT 'C:\\', $1" }))
+  expect(pool.connect).toHaveBeenCalledOnce()
+  expect(connection.release).toHaveBeenCalledOnce()
+  expect(rewriteQuestionMarkPlaceholders("SELECT 'a\\'?b', ?")).toBe("SELECT 'a\\'?b', $1")
+  await adapter.dispose()
+})

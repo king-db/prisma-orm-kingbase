@@ -11,6 +11,7 @@ type KingbaseError = {
   hint?: string
   errno?: number
   syscall?: string
+  hostname?: string
   address?: string
   port?: number
 }
@@ -165,7 +166,7 @@ function mapSocketError(error: SocketError): MappedError {
     case 'ECONNREFUSED':
       return {
         kind: 'DatabaseNotReachable',
-        host: error.address,
+        host: error.code === 'ENOTFOUND' ? (error.hostname ?? error.address) : error.address,
         port: error.port,
       }
     case 'ECONNRESET':
@@ -252,5 +253,5 @@ function extractQuotedValue(message?: string): string | undefined {
 
 function extractErrorIdentifier(message: string | undefined, pattern: RegExp): string | undefined {
   const identifier = message?.match(pattern)?.[1]
-  return identifier?.replace(/^"|"$/g, '').replaceAll('""', '"')
+  return identifier?.replace(/"((?:[^"]|"")*)"/g, (_, part: string) => part.replaceAll('""', '"'))
 }

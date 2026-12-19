@@ -1,6 +1,7 @@
 import { type ArgType, type ColumnType, ColumnTypeEnum, DriverAdapterError } from '@prisma-kb/driver-adapter-utils'
 
 import { FIRST_NORMAL_OBJECT_ID } from './constants'
+import { normalizeBytesResult, normalizeMoney, normalizeTimeTz } from './conversion'
 
 /**
  * OIDs shared with PostgreSQL. The values come from postgres-types' generated
@@ -113,6 +114,9 @@ const KingbaseMysqlTypeId = {
   BPCHARBYTE_ARRAY: 8017,
   VARCHARBYTE: 8018,
   VARCHARBYTE_ARRAY: 8019,
+  UNSIGNED_SMALLINT: 7910,
+  UNSIGNED_MEDIUMINT: 7919,
+  UNSIGNED_TINYINT: 8039,
   TINYINT: 8100,
   TINYINT_ARRAY: 8101,
 } as const
@@ -141,19 +145,26 @@ const sqlArrayTypeIds = new Set<number>(
     .map(([, oid]) => oid),
 )
 
-export function fieldToColumnType(fieldTypeId: number, typeModifier?: number): ColumnType {
+const int32TextTypeIds = new Set<number>([
+  KingbaseMysqlTypeId.INT1,
+  KingbaseMysqlTypeId.INT3,
+  KingbaseMysqlTypeId.MEDIUMINT,
+  KingbaseMysqlTypeId.MIDDLEINT,
+  KingbaseMysqlTypeId.YEAR,
+  KingbaseMysqlTypeId.TINYINT,
+  KingbaseMysqlTypeId.UNSIGNED_TINYINT,
+  KingbaseMysqlTypeId.UNSIGNED_SMALLINT,
+  KingbaseMysqlTypeId.UNSIGNED_MEDIUMINT,
+])
+
+export function fieldToColumnType(fieldTypeId: number): ColumnType {
+  if (int32TextTypeIds.has(fieldTypeId)) return ColumnTypeEnum.Int32
   if (sqlArrayTypeIds.has(fieldTypeId)) {
     throw new UnsupportedNativeDataType(fieldTypeId)
   }
   switch (fieldTypeId) {
     case PostgresTypeId.INT2:
     case PostgresTypeId.INT4:
-    case KingbaseMysqlTypeId.INT1:
-    case KingbaseMysqlTypeId.INT3:
-    case KingbaseMysqlTypeId.MEDIUMINT:
-    case KingbaseMysqlTypeId.MIDDLEINT:
-    case KingbaseMysqlTypeId.YEAR:
-    case KingbaseMysqlTypeId.TINYINT:
       return ColumnTypeEnum.Int32
     case PostgresTypeId.INT8:
     case PostgresTypeId.OID:
@@ -195,11 +206,9 @@ export function fieldToColumnType(fieldTypeId: number, typeModifier?: number): C
     case KingbaseMysqlTypeId.MEDIUMBLOB:
     case KingbaseMysqlTypeId.TINYBLOB:
     case KingbaseMysqlTypeId.BLOB:
-      return ColumnTypeEnum.Bytes
     case KingbaseMysqlTypeId.SYS_BIT:
-      // In Quaint, BIT(1) is Boolean and wider BIT values are Bytes. The
-      // Kingbase driver exposes the PostgreSQL typmod as dataTypeModifier.
-      return typeModifier === 1 ? ColumnTypeEnum.Boolean : ColumnTypeEnum.Bytes
+      // The Client can read bytes as Boolean or Bytes according to the Prisma field.
+      return ColumnTypeEnum.Bytes
     case PostgresTypeId.CHAR:
       return ColumnTypeEnum.Character
     case PostgresTypeId.BPCHAR:
@@ -347,6 +356,14 @@ export const jsonTypeIds = new Set<number>([
   KingbaseMysqlTypeId.MYSQL_JSON,
   KingbaseMysqlTypeId.SYS_JSON,
 ])
+export const textTypeIds = new Set<number>([
+  ...jsonTypeIds,
+  PostgresTypeId.DATE,
+  PostgresTypeId.TIMESTAMP,
+  KingbaseMysqlTypeId.SYS_DATE,
+  KingbaseMysqlTypeId.DATETIME,
+  KingbaseMysqlTypeId.SYS_TIMESTAMP,
+])
 const dateTypeIds = new Set<number>([PostgresTypeId.DATE, KingbaseMysqlTypeId.SYS_DATE])
 const timeTypeIds = new Set<number>([PostgresTypeId.TIME, PostgresTypeId.TIMETZ, KingbaseMysqlTypeId.SYS_TIME])
 const dateTimeTypeIds = new Set<number>([
@@ -433,10 +450,9 @@ function mapResultValue(value: unknown, typeId?: number, typeModifier?: number):
     return value.toString()
   }
 
-  // `sys.bit` with typmod 1 is declared Boolean, not Bytes. Decode the bit
-  // value to a boolean so it matches the column type reported to the engine.
+  if (typeId !== undefined && int32TextTypeIds.has(typeId)) return Number(value)
   if (typeId === KingbaseMysqlTypeId.SYS_BIT && typeModifier === 1) {
-    return normalizeBitBooleanResult(value)
+    return normalizeSingleBit(value)
   }
 
   if (typeId !== undefined && jsonTypeIds.has(typeId)) {
@@ -446,6 +462,9 @@ function mapResultValue(value: unknown, typeId?: number, typeModifier?: number):
   if (typeId !== undefined && dateTypeIds.has(typeId)) {
     return value instanceof Date ? formatDate(value) : String(value).slice(0, 10)
   }
+
+  if (typeId === PostgresTypeId.MONEY && typeof value === 'string') return normalizeMoney(value)
+  if (typeId === PostgresTypeId.TIMETZ && typeof value === 'string') return normalizeTimeTz(value)
 
   if (typeId !== undefined && timeTypeIds.has(typeId)) {
     return value instanceof Date ? formatTime(value) : String(value)
@@ -481,48 +500,14 @@ function normalizeDateTimeResult(value: unknown): string {
   return `${text}+00:00`
 }
 
-function normalizeBytesResult(value: unknown): unknown {
-  if (ArrayBuffer.isView(value)) {
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength)
-  }
-
-  if (typeof value !== 'string') {
-    return value
-  }
-
-  // Kingbase's MySQL-compatibility binary types arrive as `0x…` hex literals
-  // (unlike PostgreSQL BYTEA, which uses the `\x…` form). Accept both prefixes
-  // so the data mapper receives a byte array rather than text.
-  if (value.startsWith('0x') || value.startsWith('0X') || value.startsWith('\\x')) {
-    return Buffer.from(value.slice(2), 'hex')
-  }
-
-  return value
-}
-
-function normalizeBitBooleanResult(value: unknown): boolean {
-  if (typeof value === 'boolean') {
-    return value
-  }
-
-  if (typeof value === 'number') {
-    return value !== 0
-  }
-
-  // `kingbasedb` requests text results by default. Kingbase renders a
-  // `sys.bit` value in that format as a MySQL-style numeric hex literal
-  // (`0x01` for BIT(1) true), rather than as the binary wire payload.
-  if (typeof value === 'string' && /^0x/i.test(value)) {
-    return /[1-9a-f]/i.test(value.slice(2))
-  }
-
+function normalizeSingleBit(value: unknown): Buffer {
+  if (typeof value === 'boolean' || typeof value === 'number') return Buffer.from([value ? 1 : 0])
+  if (value === 'true' || value === '1') return Buffer.from([1])
+  if (value === 'false' || value === '0') return Buffer.from([0])
   const bytes = normalizeBytesResult(value)
-  if (Buffer.isBuffer(bytes)) {
-    // The PostgreSQL binary representation has an 8-byte bit-length header.
-    // Text results (`0x80`/`0x00`) contain only the payload.
-    const payload = bytes.byteLength >= 9 && bytes.readBigUInt64BE(0) === 1n ? bytes.subarray(8) : bytes
-    return ((payload[0] ?? 0) & 0x80) !== 0
-  }
-
-  return value === 'true' || value === '1'
+  if (!Buffer.isBuffer(bytes)) throw new Error('Invalid Kingbase BIT(1) value')
+  // The binary protocol prefixes the left-aligned bit with its 8-byte width.
+  // Text protocol values use the numeric hex representation (0x00 / 0x01).
+  const payload = bytes.length === 9 && bytes.readBigUInt64BE(0) === 1n ? bytes.subarray(8) : bytes
+  return Buffer.from([payload.some((byte) => byte !== 0) ? 1 : 0])
 }

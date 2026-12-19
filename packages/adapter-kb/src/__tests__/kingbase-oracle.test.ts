@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
 import { ColumnTypeEnum, type SqlQuery } from '@prisma-kb/driver-adapter-utils'
-// @ts-ignore: kingbasedb does not publish TypeScript declarations.
-import * as kingbaseModule from 'kingbasedb'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { runtime } from '../connection'
 import { PrismaKbOracleAdapterFactory } from '../kingbase-oracle'
 
 type MockConnection = {
@@ -38,7 +37,6 @@ test.skipIf(!process.env.TEST_KINGBASE_ORACLE_URI).each([
 ])(
   'real Oracle %s pool preserves %s and DateTime instants',
   async (ownership, timezone) => {
-    const runtime = kingbaseModule.default ?? kingbaseModule
     const config = {
       connectionString: process.env.TEST_KINGBASE_ORACLE_URI!.replace(/^kingbase-oracle:/, 'kingbase:'),
       options: `-c timezone=${timezone}`,
@@ -113,7 +111,7 @@ test.skipIf(!process.env.TEST_KINGBASE_ORACLE_URI).each([
       }
       expect((await adapter.queryRaw(sql('SHOW TIME ZONE'))).rows).toEqual([[timezone]])
       if (pool) {
-        expect((await pool.query('SHOW TIME ZONE')).rows[0].TimeZone).toBe(timezone)
+        expect((await pool.query({ text: 'SHOW TIME ZONE', values: [], rowMode: 'array' })).rows).toEqual([[timezone]])
       }
     } finally {
       await adapter.dispose()
@@ -229,7 +227,8 @@ describe('PrismaKbOracleAdapterFactory', () => {
     for (const oid of [114, 3802]) {
       expect(config.types.getTypeParser(oid, 'text')('"123"')).toBe('"123"')
     }
-    for (const oid of [1114, 8020]) {
+    expect(config.types.getTypeParser(1003, 'text')('{a,"b,c",NULL}')).toEqual(['a', 'b,c', null])
+    for (const oid of [1082, 1114, 8020]) {
       expect(config.types.getTypeParser(oid, 'text')('2026-03-08 02:30:00')).toBe('2026-03-08 02:30:00')
     }
     expect(config.types.getTypeParser(23, 'text')('7')).toBe(7)
@@ -286,16 +285,22 @@ describe('PrismaKbOracleAdapterFactory', () => {
 
   test('configures every external pool connection with the selected schema', async () => {
     const { pool, connection } = createPool()
+    connection.query.mockResolvedValueOnce({ rows: [['"$user", public']] })
     const adapter = await new PrismaKbOracleAdapterFactory(pool, { schema: 'app_schema' }).connect()
 
     await adapter.queryRaw(query)
 
-    expect(connection.query).toHaveBeenNthCalledWith(1, 'SET search_path TO "app_schema"')
-    expect(connection.query).toHaveBeenNthCalledWith(2, {
+    expect(connection.query).toHaveBeenNthCalledWith(2, 'SET search_path TO "app_schema"')
+    expect(connection.query).toHaveBeenNthCalledWith(3, {
       text: 'SELECT "id" FROM "UserTest" WHERE "id" = $1',
       values: [1],
       rowMode: 'array',
       types: expect.objectContaining({ getTypeParser: expect.any(Function) }),
+    })
+    expect(connection.query).toHaveBeenLastCalledWith({
+      text: "SELECT set_config('search_path', $1, false)",
+      values: ['"$user", public'],
+      rowMode: 'array',
     })
     expect(connection.release).toHaveBeenCalledOnce()
   })

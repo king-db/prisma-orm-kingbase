@@ -10,75 +10,31 @@ import type {
   TransactionOptions,
 } from '@prisma-kb/driver-adapter-utils'
 import { Debug, DriverAdapterError } from '@prisma-kb/driver-adapter-utils'
-// kingbasedb is a pg-compatible driver, but does not currently publish a
-// stable TypeScript module declaration. Keep the runtime dependency isolated
-// behind the small structural interfaces used by this adapter.
-// @ts-ignore: kingbasedb exposes the pg-compatible runtime API.
-import * as kingbaseModule from 'kingbasedb'
 
 import { name as packageName } from '../package.json'
+import {
+  type KingbaseClient,
+  type KingbasePool,
+  type KingbaseQueryableClient,
+  managedPool,
+  type PoolConfig,
+  type PoolVerifier,
+  type QueryResult,
+  runtime,
+} from './connection'
 import { convertDriverError } from './errors'
 import {
   fieldToOracleColumnType,
   mapOracleArg,
   mapOracleRow,
+  oracleParserOid,
   textTypeIds,
   UnsupportedOracleNativeDataType,
 } from './kingbase-oracle-conversion'
 
 const debug = Debug('prisma:driver-adapter:kb-oracle')
 
-type PoolConfig = Record<string, unknown>
-
-type PoolVerifier = (client: KingbaseOracleQueryableClient, callback: (error?: Error) => void) => void
-
-type QueryConfig = {
-  text: string
-  values: unknown[]
-  rowMode: 'array'
-  types?: { getTypeParser(oid: number, format?: string): (value: string) => unknown }
-}
-
-type Field = {
-  name: string
-  dataTypeID: number
-}
-
-type QueryResult = {
-  fields?: Field[]
-  rows: Array<unknown[] | Record<string, unknown>>
-  rowCount?: number | null
-}
-
-type KingbaseOracleQueryableClient = {
-  query(query: QueryConfig | string): Promise<QueryResult>
-}
-
-type KingbaseOracleClient = KingbaseOracleQueryableClient & {
-  release(error?: Error): void
-  on?(event: string, listener: (error: unknown) => void): void
-  off?(event: string, listener: (error: unknown) => void): void
-}
-
-type KingbaseOraclePool = KingbaseOracleQueryableClient & {
-  connect(): Promise<KingbaseOracleClient>
-  end(): Promise<void>
-  on?(event: string, listener: (error: unknown) => void): void
-  off?(event: string, listener: (error: unknown) => void): void
-}
-
-type KingbaseRuntimeModule = {
-  Pool: new (config: PoolConfig) => KingbaseOraclePool
-  types: {
-    getTypeParser(oid: number, format?: string): (value: string) => unknown
-  }
-  default?: KingbaseRuntimeModule
-}
-
-const runtimeModule = kingbaseModule as unknown as KingbaseRuntimeModule
-const runtime = runtimeModule.default ?? runtimeModule
-
-class KingbaseOracleQueryable<Client extends KingbaseOracleQueryableClient> implements SqlQueryable {
+class KingbaseOracleQueryable<Client extends KingbaseQueryableClient> implements SqlQueryable {
   readonly provider = 'kingbase-oracle' as const
   readonly adapterName = packageName
 
@@ -138,7 +94,7 @@ class KingbaseOracleQueryable<Client extends KingbaseOracleQueryableClient> impl
             if (format === 'text' && textTypeIds.has(oid)) {
               return (value) => value
             }
-            return runtime.types.getTypeParser(oid, format)
+            return runtime.types.getTypeParser(format === 'text' ? oracleParserOid(oid) : oid, format)
           },
         },
       })
@@ -153,27 +109,22 @@ class KingbaseOracleQueryable<Client extends KingbaseOracleQueryableClient> impl
   }
 }
 
-class KingbaseOracleTransaction extends KingbaseOracleQueryable<KingbaseOracleClient> implements Transaction {
+class KingbaseOracleTransaction extends KingbaseOracleQueryable<KingbaseClient> implements Transaction {
   constructor(
-    client: KingbaseOracleClient,
+    client: KingbaseClient,
     readonly options: TransactionOptions,
-    readonly cleanup?: () => void,
   ) {
     super(client)
   }
 
   commit(): Promise<void> {
     debug('[js::commit]')
-    this.cleanup?.()
-    this.client.release()
-    return Promise.resolve()
+    return Promise.resolve(this.client.release())
   }
 
   rollback(): Promise<void> {
     debug('[js::rollback]')
-    this.cleanup?.()
-    this.client.release()
-    return Promise.resolve()
+    return Promise.resolve(this.client.release())
   }
 
   async createSavepoint(name: string): Promise<void> {
@@ -196,16 +147,16 @@ export type PrismaKbOracleOptions = {
   disposeExternalPool?: boolean
   /** Receives errors emitted by an idle pool connection. */
   onPoolError?: (error: unknown) => void
-  /** Receives errors emitted by a transaction connection. */
+  /** Receives errors emitted by a checked-out connection. */
   onConnectionError?: (error: unknown) => void
 }
 
-export class PrismaKbOracleAdapter extends KingbaseOracleQueryable<KingbaseOraclePool> implements SqlDriverAdapter {
+export class PrismaKbOracleAdapter extends KingbaseOracleQueryable<KingbasePool> implements SqlDriverAdapter {
   constructor(
-    client: KingbaseOraclePool,
+    client: KingbasePool,
     protected readonly oracleOptions?: PrismaKbOracleOptions,
     private readonly release?: () => Promise<void>,
-    private readonly underlyingPool: KingbaseOraclePool = client,
+    private readonly underlyingPool: KingbasePool = client,
   ) {
     super(client)
   }
@@ -214,16 +165,8 @@ export class PrismaKbOracleAdapter extends KingbaseOracleQueryable<KingbaseOracl
     const options: TransactionOptions = { usePhantomQuery: false }
     const connection = await this.client.connect().catch((error) => this.onError(error))
 
-    const onError = (error: unknown) => {
-      debug('Error from Kingbase Oracle connection: %O', error)
-      this.oracleOptions?.onConnectionError?.(error)
-    }
-    connection.on?.('error', onError)
-
-    const cleanup = () => connection.off?.('error', onError)
-
     try {
-      const transaction = new KingbaseOracleTransaction(connection, options, cleanup)
+      const transaction = new KingbaseOracleTransaction(connection, options)
       await transaction.executeRaw({ sql: 'BEGIN', args: [], argTypes: [] })
       if (isolationLevel) {
         await transaction.executeRaw({
@@ -234,8 +177,8 @@ export class PrismaKbOracleAdapter extends KingbaseOracleQueryable<KingbaseOracl
       }
       return transaction
     } catch (error) {
-      cleanup()
-      connection.release(error instanceof Error ? error : undefined)
+      // BEGIN may already have succeeded. Never return an open transaction to the pool.
+      await connection.release(error instanceof Error ? error : new Error(String(error)))
       this.onError(error)
     }
   }
@@ -260,7 +203,7 @@ export class PrismaKbOracleAdapter extends KingbaseOracleQueryable<KingbaseOracl
     return this.release?.()
   }
 
-  underlyingDriver(): KingbaseOraclePool {
+  underlyingDriver(): KingbasePool {
     return this.underlyingPool
   }
 }
@@ -269,11 +212,11 @@ export class PrismaKbOracleAdapterFactory implements SqlDriverAdapterFactory {
   readonly provider = 'kingbase-oracle' as const
   readonly adapterName = packageName
 
-  private readonly poolOrConfig: { type: 'pool'; pool: KingbaseOraclePool } | { type: 'config'; config: PoolConfig }
+  private readonly poolOrConfig: { type: 'pool'; pool: KingbasePool } | { type: 'config'; config: PoolConfig }
   private readonly options?: PrismaKbOracleOptions
   private externalPoolClaimed = false
 
-  constructor(poolOrConfig: KingbaseOraclePool | PoolConfig | string, options?: PrismaKbOracleOptions) {
+  constructor(poolOrConfig: KingbasePool | PoolConfig | string, options?: PrismaKbOracleOptions) {
     this.poolOrConfig = isPool(poolOrConfig)
       ? { type: 'pool', pool: poolOrConfig }
       : { type: 'config', config: normalizePoolConfig(poolOrConfig) }
@@ -296,8 +239,11 @@ export class PrismaKbOracleAdapterFactory implements SqlDriverAdapterFactory {
       poolOrConfig.type === 'pool'
         ? poolOrConfig.pool
         : new runtime.Pool(configureOracleSession(poolOrConfig.config, this.options?.schema))
-    const pool =
-      poolOrConfig.type === 'pool' ? configureExternalOraclePool(underlyingPool, this.options?.schema) : underlyingPool
+    const pool = managedPool(
+      underlyingPool,
+      poolOrConfig.type === 'pool' ? this.options?.schema : undefined,
+      this.options?.onConnectionError,
+    )
     const onPoolError = (error: unknown) => this.options?.onPoolError?.(error)
     underlyingPool.on?.('error', onPoolError)
 
@@ -318,12 +264,12 @@ export class PrismaKbOracleAdapterFactory implements SqlDriverAdapterFactory {
   }
 }
 
-function isPool(value: unknown): value is KingbaseOraclePool {
+function isPool(value: unknown): value is KingbasePool {
   return (
     typeof value === 'object' &&
     value !== null &&
-    typeof (value as Partial<KingbaseOraclePool>).connect === 'function' &&
-    typeof (value as Partial<KingbaseOraclePool>).end === 'function'
+    typeof (value as Partial<KingbasePool>).connect === 'function' &&
+    typeof (value as Partial<KingbasePool>).end === 'function'
   )
 }
 
@@ -340,7 +286,7 @@ function normalizePoolConfig(config: PoolConfig | string): PoolConfig {
   return config
 }
 
-function getSchemaFromPoolOrConfig(poolOrConfig: KingbaseOraclePool | PoolConfig | string): string | undefined {
+function getSchemaFromPoolOrConfig(poolOrConfig: KingbasePool | PoolConfig | string): string | undefined {
   if (typeof poolOrConfig === 'string') {
     return getSchemaFromConnectionString(poolOrConfig)
   }
@@ -394,41 +340,8 @@ function configureOracleSession(config: PoolConfig, schema: string | undefined):
   return { ...config, verify }
 }
 
-function configureExternalOraclePool(pool: KingbaseOraclePool, schema: string | undefined): KingbaseOraclePool {
-  const connect = async (): Promise<KingbaseOracleClient> => {
-    const connection = await pool.connect()
-
-    try {
-      await configureOracleClientSession(connection, schema)
-      return connection
-    } catch (error) {
-      connection.release(error instanceof Error ? error : new Error(String(error)))
-      throw error
-    }
-  }
-
-  return {
-    async query(query) {
-      const connection = await connect()
-
-      try {
-        const result = await connection.query(query)
-        connection.release()
-        return result
-      } catch (error) {
-        connection.release(error instanceof Error ? error : new Error(String(error)))
-        throw error
-      }
-    },
-    connect,
-    end: () => pool.end(),
-    on: (event, listener) => pool.on?.(event, listener),
-    off: (event, listener) => pool.off?.(event, listener),
-  }
-}
-
 async function configureOracleClientSession(
-  client: KingbaseOracleQueryableClient,
+  client: KingbaseQueryableClient,
   schema: string | undefined,
 ): Promise<void> {
   if (schema !== undefined) {

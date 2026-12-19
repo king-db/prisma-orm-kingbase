@@ -61,10 +61,13 @@ describe('Kingbase MySQL field conversion', () => {
     expect(mapArg('[1,2]', { scalarType: 'json', arity: 'scalar' })).toBe('[1,2]')
   })
 
-  test('uses the typmod to distinguish Kingbase BIT(1) from binary BIT', () => {
-    expect(fieldToColumnType(4655, 1)).toBe(ColumnTypeEnum.Boolean)
-    expect(fieldToColumnType(4655, 8)).toBe(ColumnTypeEnum.Bytes)
-  })
+  test.each([7014, 7015, 7016, 7017, 7025, 8100, 8039, 7910, 7919])(
+    'returns numbers for Int32 extension %s',
+    (dataTypeID) => {
+      expect(fieldToColumnType(dataTypeID)).toBe(ColumnTypeEnum.Int32)
+      expect(mapRow(['12', null], [{ dataTypeID }, { dataTypeID }])).toEqual([12, null])
+    },
+  )
 
   test('maps driver rows to arrays', () => {
     expect(mapRow({ id: 1, name: 'Alice' })).toEqual([1, 'Alice'])
@@ -111,12 +114,13 @@ describe('Kingbase MySQL field conversion', () => {
     }
   })
 
-  test('decodes BIT(1) values as booleans rather than byte arrays', () => {
-    expect(mapRow(['0x80'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([true])
-    expect(mapRow(['0x00'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([false])
-    expect(mapRow(['0x01'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([true])
+  test('returns BIT(1) bytes for the Client to decode as Boolean or Bytes', () => {
+    expect(fieldToColumnType(4655)).toBe(ColumnTypeEnum.Bytes)
+    expect(mapRow(['0x80'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([Buffer.from([1])])
+    expect(mapRow(['0x00'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([Buffer.from([0])])
+    expect(mapRow(['0x01'], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([Buffer.from([1])])
     expect(mapRow([Buffer.from([0, 0, 0, 0, 0, 0, 0, 1, 0x80])], [{ dataTypeID: 4655, dataTypeModifier: 1 }])).toEqual([
-      true,
+      Buffer.from([1]),
     ])
     // wider BIT values keep their byte-array form
     expect(mapRow(['0xAA'], [{ dataTypeID: 4655, dataTypeModifier: 8 }])).toEqual([Buffer.from([0xaa])])

@@ -14,10 +14,32 @@ Install this package together with the Prisma Kingbase Client distribution.
 
 `executeScript` is not implemented in either compatibility mode and throws
 `Not implemented yet`.
-Use Prisma's supported query and transaction APIs for application operations.
+Use Prisma's query and transaction APIs for application operations. The adapter
+factories do not create shadow databases. Run migrations through the Kingbase
+Prisma CLI and schema engine with a dedicated shadow database.
 
-The Kingbase MySQL adapter does not bind or decode standalone SQL arrays.
-JSON array values and ordinary `IN (...)` queries remain supported.
+## Using both Prisma distributions
+
+The legacy `prisma-client-js` generator shares its default
+`node_modules/.prisma/client` directory with upstream Prisma. Generating both
+clients there overwrites the previous client. Set a separate `output` for the
+Kingbase client and import it directly from that directory, for example:
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/kingbase"
+}
+```
+
+## Connection pools
+
+An external pool remains owned by the application unless `disposeExternalPool`
+is enabled. When a schema is configured, the adapter saves the original
+`search_path` and restores it before returning the connection. A failed
+restore discards the connection and calls `onConnectionError`.
+In MySQL mode, the adapter checks the current connection's `sql_mode` for
+queries with potentially backslash-escaped quotes and placeholders.
 
 ## Full-text search
 
@@ -45,6 +67,12 @@ scores can therefore differ between modes even with the same query expression.
 ## MySQL-mode type boundaries
 
 Kingbase MySQL adaptation targets R3 V009R003C018.
+
+The Kingbase MySQL adapter does not bind or decode standalone SQL arrays.
+JSON array values and ordinary `IN (...)` queries remain supported.
+
+The adapter returns `BIT(1)` as a single byte so the generated client can
+decode both `Boolean` and `Bytes` fields. Raw queries receive bytes.
 
 BIT parameters with a declared `BIT(n)` width preserve that width, including
 leading zeros, and reject values that do not fit. Use matching Kingbase query

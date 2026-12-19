@@ -21,6 +21,7 @@ describe('Kingbase Oracle field conversion', () => {
     [3802, ColumnTypeEnum.Json],
     [17, ColumnTypeEnum.Bytes],
     [8013, ColumnTypeEnum.Bytes],
+    [3384, ColumnTypeEnum.Bytes],
     [1043, ColumnTypeEnum.Text],
     [8014, ColumnTypeEnum.Text],
     [8015, ColumnTypeEnum.Text],
@@ -106,6 +107,11 @@ describe('Kingbase Oracle field conversion', () => {
         process.env.TZ = previousTimezone
       }
     }
+  })
+
+  test('serializes scalar JSON arrays without changing SQL lists', () => {
+    expect(mapOracleArg([1, 2, 3], { scalarType: 'json', arity: 'scalar' })).toBe('[1,2,3]')
+    expect(mapOracleArg([1, 2, 3], { scalarType: 'int', arity: 'list' })).toEqual([1, 2, 3])
   })
 
   test('maps bytes without MySQL bit encoding', () => {

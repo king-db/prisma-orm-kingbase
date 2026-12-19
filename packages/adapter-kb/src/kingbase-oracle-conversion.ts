@@ -1,6 +1,7 @@
 import { type ArgType, type ColumnType, ColumnTypeEnum } from '@prisma-kb/driver-adapter-utils'
 
 import { FIRST_NORMAL_OBJECT_ID } from './constants'
+import { normalizeBytesResult, normalizeMoney, normalizeTimeTz } from './conversion'
 
 /** PostgreSQL wire-protocol OIDs exposed by Kingbase Oracle mode. */
 const PostgresTypeId = {
@@ -59,6 +60,7 @@ const PostgresTypeId = {
  * `oracle_type_gen.rs`. They are PostgreSQL-wire OIDs, not Oracle OCI types.
  */
 const KingbaseOracleTypeId = {
+  VARBINARY: 3384,
   ROWID: 6123,
   ROWID_ARRAY: 6124,
   UROWID: 6125,
@@ -132,6 +134,7 @@ export function fieldToOracleColumnType(fieldTypeId: number): ColumnType {
     case PostgresTypeId.UUID:
       return ColumnTypeEnum.Uuid
     case PostgresTypeId.BYTEA:
+    case KingbaseOracleTypeId.VARBINARY:
     case KingbaseOracleTypeId.BLOB:
       return ColumnTypeEnum.Bytes
     case PostgresTypeId.CHAR:
@@ -177,6 +180,8 @@ export function mapOracleArg<A>(arg: A | Date, argType: ArgType): null | unknown
     return arg.map((value) => mapOracleArg(value, argType))
   }
 
+  if (Array.isArray(arg) && argType.scalarType === 'json') return JSON.stringify(arg)
+
   if (typeof arg === 'string' && argType.scalarType === 'datetime') {
     arg = new Date(arg)
   }
@@ -218,8 +223,14 @@ type ResultField = {
 }
 
 export const jsonTypeIds = new Set<number>([PostgresTypeId.JSON, PostgresTypeId.JSONB])
+export function oracleParserOid(oid: number): number {
+  // NAME[] and TEXT[] share an array literal format, including quoting and NULLs.
+  return oid === PostgresTypeId.NAME_ARRAY ? PostgresTypeId.TEXT_ARRAY : oid
+}
+
 export const textTypeIds = new Set<number>([
   ...jsonTypeIds,
+  PostgresTypeId.DATE,
   PostgresTypeId.TIMESTAMP,
   KingbaseOracleTypeId.SYS_DATE,
   KingbaseOracleTypeId.ROWID,
@@ -234,7 +245,7 @@ const dateTimeTypeIds = new Set<number>([
   PostgresTypeId.TIMESTAMPTZ,
   KingbaseOracleTypeId.SYS_DATE,
 ])
-const binaryTypeIds = new Set<number>([PostgresTypeId.BYTEA, KingbaseOracleTypeId.BLOB])
+const binaryTypeIds = new Set<number>([PostgresTypeId.BYTEA, KingbaseOracleTypeId.VARBINARY, KingbaseOracleTypeId.BLOB])
 const int32TextTypeIds = new Set<number>([KingbaseOracleTypeId.TINYINT])
 
 export function mapOracleRow(row: unknown[] | Record<string, unknown>, fields?: ResultField[]): unknown[] {
@@ -273,6 +284,9 @@ function mapOracleResultValue(value: unknown, typeId?: number): unknown {
   if (typeId !== undefined && dateTypeIds.has(typeId)) {
     return value instanceof Date ? formatDate(value) : String(value).slice(0, 10)
   }
+
+  if (typeId === PostgresTypeId.MONEY && typeof value === 'string') return normalizeMoney(value)
+  if (typeId === PostgresTypeId.TIMETZ && typeof value === 'string') return normalizeTimeTz(value)
 
   if (typeId !== undefined && timeTypeIds.has(typeId)) {
     return value instanceof Date ? formatTime(value) : String(value)
@@ -376,20 +390,4 @@ function formatOracleDateTime(date: Date): string {
     (ms ? '.' + String(ms).padStart(3, '0') : '') +
     '+00:00'
   )
-}
-
-function normalizeBytesResult(value: unknown): unknown {
-  if (ArrayBuffer.isView(value)) {
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength)
-  }
-
-  if (typeof value !== 'string') {
-    return value
-  }
-
-  if (value.startsWith('0x') || value.startsWith('0X') || value.startsWith('\\x')) {
-    return Buffer.from(value.slice(2), 'hex')
-  }
-
-  return value
 }

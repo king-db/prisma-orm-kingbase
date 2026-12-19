@@ -11,6 +11,7 @@ testMatrix.setupTestSuite(
 
     describe('bytes field', () => {
       test.each([
+        ['uint1', [1], [1]],
         ['uint7', [1], [1]],
         ['uint9', [0, 1], [0, 1]],
         ['uint17', [1], [0, 0, 1]],
@@ -154,7 +155,7 @@ testMatrix.setupTestSuite(
 
     test('raw query', async () => {
       const result = (await prisma.$queryRaw`SELECT b'1' AS bit`) as Array<{ bit: Uint8Array | boolean }>
-      expect(result[0].bit).toEqual(isKingbase ? true : Uint8Array.from([1]))
+      expect(result[0].bit).toEqual(Uint8Array.from([1]))
     })
   },
   {

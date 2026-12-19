@@ -127,3 +127,21 @@ describe('Kingbase error conversion', () => {
     ).toMatchObject({ kind: 'ColumnNotFound', column: 'missing' })
   })
 })
+
+test('uses the DNS hostname when ENOTFOUND has no address', () => {
+  expect(
+    convertDriverError({ code: 'ENOTFOUND', errno: -3008, syscall: 'getaddrinfo', hostname: 'kes.invalid' }),
+  ).toMatchObject({
+    kind: 'DatabaseNotReachable',
+    host: 'kes.invalid',
+  })
+})
+
+test('unquotes each identifier while preserving escaped quotes', () => {
+  expect(
+    convertDriverError({ code: '42P01', severity: 'ERROR', message: 'relation "a.b"."my""table" does not exist' }),
+  ).toMatchObject({ table: 'a.b.my"table' })
+  expect(
+    convertDriverError({ code: '42703', severity: 'ERROR', message: 'column "t"."x" does not exist' }),
+  ).toMatchObject({ column: 't.x' })
+})

@@ -10,72 +10,22 @@ import type {
   TransactionOptions,
 } from '@prisma-kb/driver-adapter-utils'
 import { Debug, DriverAdapterError } from '@prisma-kb/driver-adapter-utils'
-// kingbasedb is a pg-compatible driver, but does not currently publish a
-// stable TypeScript module declaration. Keep the runtime dependency isolated
-// behind the small structural interfaces used by this adapter.
-// @ts-ignore: kingbasedb exposes the pg-compatible runtime API.
-import * as kingbaseModule from 'kingbasedb'
 
 import { name as packageName } from '../package.json'
+import {
+  type KingbaseClient,
+  type KingbasePool,
+  type KingbaseQueryableClient,
+  managedPool,
+  type PoolConfig,
+  type PoolVerifier,
+  type QueryResult,
+  runtime,
+} from './connection'
 import { convertDriverError } from './errors'
-import { fieldToColumnType, jsonTypeIds, mapArg, mapRow, UnsupportedNativeDataType } from './kingbase-mysql-conversion'
+import { fieldToColumnType, mapArg, mapRow, textTypeIds, UnsupportedNativeDataType } from './kingbase-mysql-conversion'
 
 const debug = Debug('prisma:driver-adapter:kb')
-
-type PoolConfig = Record<string, unknown>
-
-type PoolVerifier = (client: KingbaseQueryableClient, callback: (error?: Error) => void) => void
-
-type QueryConfig = {
-  text: string
-  values: unknown[]
-  rowMode: 'array'
-  types?: { getTypeParser(oid: number, format?: string): (value: string) => unknown }
-}
-
-type Field = {
-  name: string
-  dataTypeID: number
-  dataTypeModifier?: number
-}
-
-type QueryResult = {
-  fields?: Field[]
-  rows: Array<unknown[] | Record<string, unknown>>
-  rowCount?: number | null
-  /** MySQL-compatible drivers commonly expose this for INSERT statements. */
-  insertId?: string | number | bigint
-  /** Accept the alternate spelling used by some driver versions. */
-  lastInsertId?: string | number | bigint
-}
-
-type KingbaseQueryableClient = {
-  query(query: QueryConfig | string): Promise<QueryResult>
-}
-
-type KingbaseClient = KingbaseQueryableClient & {
-  release(error?: Error): void
-  on?(event: string, listener: (error: unknown) => void): void
-  off?(event: string, listener: (error: unknown) => void): void
-}
-
-type KingbasePool = KingbaseQueryableClient & {
-  connect(): Promise<KingbaseClient>
-  end(): Promise<void>
-  on?(event: string, listener: (error: unknown) => void): void
-  off?(event: string, listener: (error: unknown) => void): void
-}
-
-type KingbaseRuntimeModule = {
-  Pool: new (config: PoolConfig) => KingbasePool
-  types: {
-    getTypeParser(oid: number, format?: string): (value: string) => unknown
-  }
-  default?: KingbaseRuntimeModule
-}
-
-const runtimeModule = kingbaseModule as unknown as KingbaseRuntimeModule
-const runtime = runtimeModule.default ?? runtimeModule
 
 const indexNamesSql = `SELECT n.nspname, c.relname, d.description
   FROM sys_catalog.sys_class c
@@ -119,7 +69,7 @@ class KingbaseMysqlQueryable<Client extends KingbaseQueryableClient> implements 
 
     let columnTypes: SqlResultSet['columnTypes']
     try {
-      columnTypes = fields.map((field) => fieldToColumnType(field.dataTypeID, field.dataTypeModifier))
+      columnTypes = fields.map((field) => fieldToColumnType(field.dataTypeID))
     } catch (error) {
       if (error instanceof UnsupportedNativeDataType) {
         throw new DriverAdapterError({
@@ -162,15 +112,10 @@ class KingbaseMysqlQueryable<Client extends KingbaseQueryableClient> implements 
     }
 
     const connection = await this.pool.connect().catch((error) => this.onError(error))
-    let releaseError: Error | undefined
-
     try {
       return await this.performInsertQuery(query, connection)
-    } catch (error) {
-      releaseError = error instanceof Error ? error : undefined
-      throw error
     } finally {
-      connection.release(releaseError)
+      await connection.release()
     }
   }
 
@@ -204,16 +149,7 @@ class KingbaseMysqlQueryable<Client extends KingbaseQueryableClient> implements 
     suppliedZero = false,
   ): Promise<string | undefined> {
     try {
-      if (suppliedZero) {
-        const modes = await client.query({ text: 'SHOW sql_mode', values: [], rowMode: 'array' })
-        if (
-          String(modes.rows[0]?.[0])
-            .split(',')
-            .some((mode) => mode.trim().toUpperCase() === 'NO_AUTO_VALUE_ON_ZERO')
-        ) {
-          return '0'
-        }
-      }
+      if (suppliedZero && (await hasSqlMode(client, 'NO_AUTO_VALUE_ON_ZERO'))) return '0'
       const result = await client.query({
         text: 'SELECT LAST_INSERT_ID()',
         values: [],
@@ -227,19 +163,31 @@ class KingbaseMysqlQueryable<Client extends KingbaseQueryableClient> implements 
   }
 
   private async performIO(query: SqlQuery, client: KingbaseQueryableClient = this.client): Promise<QueryResult> {
+    // sql_mode is session-local. Only ambiguous SQL needs an extra round trip.
+    const checkEscapes = query.sql.includes("\\'") && query.sql.includes('?')
+    if (checkEscapes && this.pool && client === this.pool) {
+      const connection = await this.pool.connect().catch((error) => this.onError(error))
+      try {
+        return await this.performIO(query, connection)
+      } finally {
+        await connection.release()
+      }
+    }
     const values = query.args.map((arg, index) => mapArg(arg, query.argTypes[index]))
 
     try {
+      const noBackslashEscapes = checkEscapes && (await hasSqlMode(client, 'NO_BACKSLASH_ESCAPES'))
       return await client.query({
-        text: rewriteQuestionMarkPlaceholders(query.sql, query.argTypes),
+        text: rewriteQuestionMarkPlaceholders(query.sql, query.argTypes, noBackslashEscapes),
         values,
         rowMode: 'array',
         types: {
           getTypeParser: (oid, format = 'text') => {
+            // Avoid local time zone conversion of dates and offset-less timestamps.
             // Preserve JSON wire text for the Client's decoder. In particular,
             // decoded strings such as "123" cannot be distinguished from JSON
             // numbers by inspecting their contents.
-            if (format === 'text' && jsonTypeIds.has(oid)) {
+            if (format === 'text' && textTypeIds.has(oid)) {
               return (value) => value
             }
             return runtime.types.getTypeParser(oid, format)
@@ -269,6 +217,13 @@ class KingbaseMysqlQueryable<Client extends KingbaseQueryableClient> implements 
   }
 }
 
+async function hasSqlMode(client: KingbaseQueryableClient, mode: string): Promise<boolean> {
+  const result = await client.query({ text: 'SHOW sql_mode', values: [], rowMode: 'array' })
+  return String(result.rows[0]?.[0])
+    .split(',')
+    .some((entry) => entry.trim().toUpperCase() === mode)
+}
+
 function isInsertQuery(sql: string): boolean {
   return /^\s*insert\b/i.test(sql)
 }
@@ -281,7 +236,6 @@ class KingbaseMysqlTransaction extends KingbaseMysqlQueryable<KingbaseClient> im
   constructor(
     client: KingbaseClient,
     readonly options: TransactionOptions,
-    readonly cleanup?: () => void,
     indexNames?: ReadonlyMap<string, string>,
   ) {
     super(client, undefined, indexNames)
@@ -289,16 +243,12 @@ class KingbaseMysqlTransaction extends KingbaseMysqlQueryable<KingbaseClient> im
 
   commit(): Promise<void> {
     debug('[js::commit]')
-    this.cleanup?.()
-    this.client.release()
-    return Promise.resolve()
+    return Promise.resolve(this.client.release())
   }
 
   rollback(): Promise<void> {
     debug('[js::rollback]')
-    this.cleanup?.()
-    this.client.release()
-    return Promise.resolve()
+    return Promise.resolve(this.client.release())
   }
 
   async createSavepoint(name: string): Promise<void> {
@@ -321,7 +271,7 @@ export type PrismaKbMysqlOptions = {
   disposeExternalPool?: boolean
   /** Receives errors emitted by an idle pool connection. */
   onPoolError?: (error: unknown) => void
-  /** Receives errors emitted by a transaction connection. */
+  /** Receives errors emitted by a checked-out connection. */
   onConnectionError?: (error: unknown) => void
 }
 
@@ -339,19 +289,11 @@ export class PrismaKbMysqlAdapter extends KingbaseMysqlQueryable<KingbasePool> i
     const options: TransactionOptions = { usePhantomQuery: false }
     const connection = await this.client.connect().catch((error) => this.onError(error))
 
-    const onError = (error: unknown) => {
-      debug('Error from Kingbase connection: %O', error)
-      this.kbOptions?.onConnectionError?.(error)
-    }
-    connection.on?.('error', onError)
-
-    const cleanup = () => connection.off?.('error', onError)
-
     try {
       // Catalog access only improves diagnostics; it must not prevent a normal
       // transaction when the connection can otherwise execute application SQL.
       const indexNames = await readIndexNames(connection).catch(() => new Map<string, string>())
-      const transaction = new KingbaseMysqlTransaction(connection, options, cleanup, indexNames)
+      const transaction = new KingbaseMysqlTransaction(connection, options, indexNames)
       await transaction.executeRaw({ sql: 'BEGIN', args: [], argTypes: [] })
       if (isolationLevel) {
         await transaction.executeRaw({
@@ -362,8 +304,8 @@ export class PrismaKbMysqlAdapter extends KingbaseMysqlQueryable<KingbasePool> i
       }
       return transaction
     } catch (error) {
-      cleanup()
-      connection.release(error instanceof Error ? error : undefined)
+      // BEGIN may already have succeeded. Never return an open transaction to the pool.
+      await connection.release(error instanceof Error ? error : new Error(String(error)))
       this.onError(error)
     }
   }
@@ -422,10 +364,11 @@ export class PrismaKbMysqlAdapterFactory implements SqlDriverAdapterFactory {
       poolOrConfig.type === 'pool'
         ? poolOrConfig.pool
         : new runtime.Pool(configureSearchPath(poolOrConfig.config, this.options?.schema))
-    const pool =
-      poolOrConfig.type === 'pool'
-        ? configureExternalKingbasePool(underlyingPool, this.options?.schema)
-        : underlyingPool
+    const pool = managedPool(
+      underlyingPool,
+      poolOrConfig.type === 'pool' ? this.options?.schema || undefined : undefined,
+      this.options?.onConnectionError,
+    )
     const onPoolError = (error: unknown) => this.options?.onPoolError?.(error)
     underlyingPool.on?.('error', onPoolError)
 
@@ -526,43 +469,6 @@ function configureSearchPath(config: PoolConfig, schema: string | undefined): Po
   return { ...config, verify }
 }
 
-function configureExternalKingbasePool(pool: KingbasePool, schema: string | undefined): KingbasePool {
-  if (!schema) {
-    return pool
-  }
-
-  const connect = async (): Promise<KingbaseClient> => {
-    const connection = await pool.connect()
-
-    try {
-      await setClientSearchPath(connection, schema)
-      return connection
-    } catch (error) {
-      connection.release(error instanceof Error ? error : new Error(String(error)))
-      throw error
-    }
-  }
-
-  return {
-    async query(query) {
-      const connection = await connect()
-
-      try {
-        const result = await connection.query(query)
-        connection.release()
-        return result
-      } catch (error) {
-        connection.release(error instanceof Error ? error : new Error(String(error)))
-        throw error
-      }
-    },
-    connect,
-    end: () => pool.end(),
-    on: (event, listener) => pool.on?.(event, listener),
-    off: (event, listener) => pool.off?.(event, listener),
-  }
-}
-
 function setClientSearchPath(client: KingbaseQueryableClient, schema: string): Promise<QueryResult> {
   return client.query(`SET search_path TO "${schema.replaceAll('"', '""')}"`)
 }
@@ -602,7 +508,11 @@ function normalizeConnectionString(connectionString: string): string {
  * Rewrite only placeholders outside quoted SQL and comments. Bind BIT arguments
  * explicitly because KES can otherwise select a text comparison overload.
  */
-export function rewriteQuestionMarkPlaceholders(sql: string, argTypes: SqlQuery['argTypes'] = []): string {
+export function rewriteQuestionMarkPlaceholders(
+  sql: string,
+  argTypes: SqlQuery['argTypes'] = [],
+  noBackslashEscapes = false,
+): string {
   let result = ''
   let parameterNumber = 1
   let quote: "'" | '"' | '`' | undefined
@@ -634,7 +544,7 @@ export function rewriteQuestionMarkPlaceholders(sql: string, argTypes: SqlQuery[
     if (quote !== undefined) {
       result += character
 
-      if (character === '\\' && quote === "'" && nextCharacter !== undefined) {
+      if (!noBackslashEscapes && character === '\\' && quote === "'" && nextCharacter !== undefined) {
         result += nextCharacter
         index++
       } else if (character === quote) {
