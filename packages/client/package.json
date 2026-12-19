@@ -1,4 +1,5 @@
 {
+  "private": true,
   "name": "@prisma-kb/client",
   "version": "7.10.0-kb.6",
   "description": "Prisma Client distribution with Kingbase MySQL and Kingbase Oracle support.",
@@ -207,7 +208,7 @@
     "@prisma/migrate": "workspace:*",
     "@prisma/param-graph": "workspace:*",
     "@prisma/param-graph-builder": "workspace:*",
-    "@prisma-kb/query-compiler-wasm": "7.10.0-kb.6",
+    "@prisma-kb/engine-bundle": "7.10.0-kb.7",
     "@prisma-kb/query-plan-executor": "workspace:*",
     "@prisma/sqlcommenter": "workspace:*",
     "@prisma/sqlcommenter-trace-context": "workspace:*",

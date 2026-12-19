@@ -33,7 +33,7 @@
 
 本仓库是基于 Prisma ORM 7.10.0 的金仓 KingbaseES 社区适配版本。KB 项目使用本节中的包名、命令和配置；下方保留的上游 Prisma 文档使用官方包名。
 
-用户通过 npm 安装配套的 `prisma-kb`、`@prisma-kb/client` 和 `@prisma-kb/adapter-kb`，无需拉取源码仓库或自行编译。已有官方 Prisma 项目接入 KingbaseES 时，应将 CLI 和 Client 切换为本适配发行版的配套包，并按照下方示例配置 provider 和适配器。
+从统一发行版开始，应用只需要安装一个运行时依赖 `prisma-kb`，其中包含 CLI、Client 运行时和两种金仓适配器。下文示例适用于统一包，旧版 `7.10.0-kb.6` 及更早版本仍需使用原有分包。
 
 Kingbase provider 和 SQL 方言支持已包含在适配发行版的配套组件中：CLI 和引擎根据 schema 中的 `kingbase-mysql` 或 `kingbase-oracle` 选择对应连接器及方言；应用导入 `PrismaKbMysql` 或 `PrismaKbOracle`，将适配器通过 `new PrismaClient({ adapter })` 传入客户端。内部依赖随 npm 安装，原生 Schema Engine 按下方说明下载，用户无需手工注册方言或修改框架源码。
 
@@ -46,15 +46,17 @@ Kingbase provider 和 SQL 方言支持已包含在适配发行版的配套组件
 
 ### 安装与初始化
 
-应用运行环境要求 Node.js `^20.19 || ^22.12 || >=24.0`。以下命令不固定版本号，按 npm 的 `latest` 标签安装；CLI、Client 和适配器应使用相互兼容的适配发行版本。请在新项目目录中执行：
+应用运行环境要求 Node.js `^20.19 || ^22.12 || >=24.0`。在新项目中执行以下命令。统一版本发布到 `latest` 前，请将安装命令里的 `prisma-kb` 换成本地构建的 `.tgz` 路径。
 
 ```sh
 npm init -y
-npm install --save-dev typescript tsx @types/node prisma-kb
-npm install @prisma-kb/client @prisma-kb/adapter-kb dotenv
+npm install prisma-kb
+npm install --save-dev typescript tsx @types/node
 npx tsc --init
 npm pkg set type=module
 ```
+
+使用 pnpm 时，如果安装提示跳过了 `prisma-kb` 的构建脚本，可在 `pnpm approve-builds` 中选择该包，允许安装脚本下载当前平台的 Schema Engine。
 
 下面以 MySQL 兼容模式为例：
 
@@ -71,7 +73,7 @@ DATABASE_URL="kingbase-mysql://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA"
 `prisma.config.ts` 负责 CLI 的数据库连接配置：
 
 ```ts
-import 'dotenv/config'
+import 'prisma-kb/env'
 import { defineConfig, env } from 'prisma-kb/config'
 
 export default defineConfig({
@@ -110,8 +112,8 @@ npx prisma-kb generate
 在项目根目录创建 `index.ts`：
 
 ```ts
-import 'dotenv/config'
-import { PrismaKbMysql } from '@prisma-kb/adapter-kb'
+import 'prisma-kb/env'
+import { PrismaKbMysql } from 'prisma-kb'
 import { PrismaClient } from './generated/prisma/client'
 
 const adapter = new PrismaKbMysql(process.env.DATABASE_URL!)
@@ -139,7 +141,7 @@ npx prisma-kb init --datasource-provider kingbase-oracle --output ../generated/p
 同时使用 `provider = "kingbase-oracle"`、`kingbase-oracle://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA` 连接地址，以及 `PrismaKbOracle` 适配器：
 
 ```ts
-import { PrismaKbOracle } from '@prisma-kb/adapter-kb'
+import { PrismaKbOracle } from 'prisma-kb'
 
 const adapter = new PrismaKbOracle(process.env.DATABASE_URL!)
 ```
@@ -165,11 +167,18 @@ await prisma.user.findMany({
 
 使用 `&` 表示 AND、`|` 表示 OR、`!` 表示 NOT、`<->` 表示短语、`:*` 表示前缀匹配；无效表达式由数据库报错。MySQL 兼容模式使用固定的 `simple` 配置，与 Prisma 管理的 `@@fulltext` 索引保持一致。Oracle 兼容模式使用数据库默认配置，不提供 `@@fulltext`；两种模式的分词和相关性分数可能不同。
 
-### 配套包与引擎
+### 从分包版本升级
 
-KB 发行包包括 `prisma-kb`、`@prisma-kb/client`、`@prisma-kb/adapter-kb`、`@prisma-kb/driver-adapter-utils`、`@prisma-kb/prisma-schema-wasm`、`@prisma-kb/query-compiler-wasm`、`@prisma-kb/engines` 和 `@prisma-kb/engines-version`。内部依赖由包依赖关系及 lockfile 确定，无需全部手动安装。
+1. 将 `prisma-kb` 安装为生产依赖，把应用中 `@prisma-kb/adapter-kb` 的导入改为 `prisma-kb`。
+2. 新生成器 `prisma-client` 沿用项目中的生成目录。传统生成器 `prisma-client-js` 的默认入口改为 `prisma-kb/client`，自定义输出仍从指定目录导入。原来的 `@prisma-kb/client/extension` 和 `@prisma-kb/client/sql` 分别改为 `prisma-kb/extension` 和 `prisma-kb/sql`。
+3. 更新项目中其他旧包引用后移除不再使用的分包，运行 `npx prisma-kb generate` 重新生成客户端。旧的生成文件仍引用旧运行时。
+4. 原配置中的 `dotenv/config` 可继续搭配项目自己的 `dotenv` 使用。新项目可直接导入 `prisma-kb/env`。
 
-`@prisma-kb/engines` 默认从 [https://lifeng5210.github.io/prisma-engines-binaries](https://lifeng5210.github.io/prisma-engines-binaries) 下载对应修订的原生 Schema Engine；`PRISMA_ENGINES_MIRROR` 或 `PRISMA_BINARIES_MIRROR` 可指定其他镜像。引擎修订由 `@prisma-kb/engines-version` 决定。
+### 引擎与内部模块
+
+原生 Schema Engine 仍由安装脚本从 [原有镜像](https://lifeng5210.github.io/prisma-engines-binaries) 下载，支持通过 `PRISMA_ENGINES_MIRROR` 或 `PRISMA_BINARIES_MIRROR` 指定镜像。修订号来自 `packages/engines-version/package.json`，可通过 `npx prisma-kb version --json` 核对。两类 Wasm 从统一的 `@prisma-kb/engine-bundle@7.10.0-kb.7` 构建并随框架包分发。框架元数据分别记录原生引擎修订 `enginesVersion` 和 Wasm 源码修订 `wasmEnginesVersion`，本次保持原生引擎修订。
+
+需要通过代码获取本地引擎目录和修订号时，可从 `prisma-kb/engines` 导入 `getEnginesPath` 和 `enginesVersion`。内部查询计划执行器保留在 `prisma-kb/query-plan-executor`，普通金仓直连应用无需导入。
 
 Rust 引擎与 Wasm 构建说明见[金仓引擎仓库](https://github.com/lifeng5210/prisma-engines/tree/kingbase)。
 
@@ -188,6 +197,19 @@ cd prisma-v7
 pnpm install
 pnpm build
 ```
+
+### 框架打包与发布
+
+源码保留各工作区包名，统一发布版本默认读取 `packages/cli/package.json`，也可在构建时通过 `RELEASE_VERSION` 指定。以下命令在仓库根目录执行。
+
+| 命令                          | 用途                                                        |
+| ----------------------------- | ----------------------------------------------------------- |
+| `pnpm run pack:kb`            | 编译并生成 `dist/prisma-kb-<版本>.tgz`                      |
+| `pnpm run test:kb-package`    | 在临时项目安装并验证已打好的包，需要 npm 和引擎镜像访问权限 |
+| `pnpm run publish-all-dryrun` | 重新打包、验证并模拟发布                                    |
+| `pnpm run publish-all`        | 验证成功后将同一个压缩包发布至 npm，默认标签为 `latest`     |
+
+GitHub Actions 的 `Publish prisma-kb` 工作流默认手动触发并模拟发布。正式发布时取消 dry run，确认版本和标签。发布命令会先从 npm 安装依赖并更新 lockfile，因此首次发布时需先发布 `@prisma-kb/engine-bundle@7.10.0-kb.7`。请勿在各工作区目录单独发布。
 
 下方上游文档中的包名和命令保留原样，开发 KB 分支时以本节为准。
 

@@ -23,24 +23,21 @@ export async function resolvePrismaClient(baseDir: string): Promise<string> {
       `Could not resolve ${clientPkg.name}.
 Please try to install it with ${bold(
         green(await getPackageCmd(baseDir, 'install', clientPkg.name)),
-      )} and rerun ${bold(await getPackageCmd(baseDir, 'execute', 'prisma generate'))} 🙏.`,
+      )} and rerun ${bold(await getPackageCmd(baseDir, 'execute', 'prisma-kb generate'))} 🙏.`,
     )
   }
 
   return prismaClientDir
 }
 
-/**
- * Tries to find a `@prisma-kb/client` that is next to the `prisma` CLI
- * @param baseDir from where to start looking from
- * @returns `@prisma-kb/client` location
- */
 async function findPrismaClientDir(baseDir: string) {
   const resolveOpts = { basedir: baseDir, preserveSymlinks: true }
-  const cliDir = await resolvePkg('prisma', resolveOpts)
   const clientDir = await resolvePkg(clientPkg.name, resolveOpts)
   const resolvedClientDir = clientDir && (await fs.realpath(clientDir))
 
+  // The unified CLI contains its own runtime, independent of any upstream CLI.
+  if (clientPkg.name === 'prisma-kb') return resolvedClientDir
+  const cliDir = await resolvePkg('prisma', resolveOpts)
   debug('prismaCliDir', cliDir)
   debug('prismaClientDir', clientDir)
 

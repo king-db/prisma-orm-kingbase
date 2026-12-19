@@ -22,7 +22,6 @@ import { detectProjectState, getModelNames, getSeedCommand } from './project-sta
 import { emitFlowCompleted, emitFlowStarted, emitStepCompleted, emitStepFailed, emitStepSkipped } from './telemetry'
 import {
   addDependencies,
-  addDevDependencies,
   detectPackageManager,
   downloadAndExtractTemplate,
   installDependencies,
@@ -186,7 +185,7 @@ ${bold('Examples')}
       //   (b) run `prisma-kb init` for a minimal empty setup (requires an existing package.json)
       //
       // Empty directories without a package.json need special handling: prisma-kb init creates
-      // a prisma.config.ts that depends on `dotenv`, which can't be installed without a
+      // a prisma.config.ts that depends on `prisma-kb`, which can't be installed without a
       // Node.js project. We surface this clearly and require either a template (which
       // provides its own package.json) or manual project initialization first.
       if (!initialState.hasSchemaFile) {
@@ -300,26 +299,9 @@ ${bold('Examples')}
 
       // --- Deps gate: check if Prisma dependencies are available ---
       //
-      // The generated prisma.config.ts imports dotenv/config, and migrate/generate
-      // shell out to the local prisma binary when a schema file exists. Both must
-      // be installed for subsequent steps to work.
-      //
-      // This runs BEFORE config reload — prisma.config.ts imports dotenv/config,
-      // so dotenv must be installed first or the config load will fail.
-      const missingDevDeps: string[] = []
-      const missingDeps: string[] = []
-      if (!templateScaffolded) {
-        for (const pkg of ['dotenv', 'prisma-kb']) {
-          if (!fs.existsSync(path.join(baseDir, 'node_modules', pkg))) {
-            missingDevDeps.push(pkg)
-          }
-        }
-        if (!fs.existsSync(path.join(baseDir, 'node_modules', '@prisma-kb', 'client'))) {
-          missingDeps.push('@prisma-kb/client')
-        }
-      }
-
-      const allMissing = [...missingDevDeps, ...missingDeps]
+      // Both the CLI and the generated application import the same runtime dependency.
+      const allMissing =
+        !templateScaffolded && !fs.existsSync(path.join(baseDir, 'node_modules', 'prisma-kb')) ? ['prisma-kb'] : []
 
       if (allMissing.length > 0) {
         const pm = detectPackageManager(baseDir)
@@ -327,18 +309,8 @@ ${bold('Examples')}
 
         const manualInstallAndReturn = () => {
           console.log(`\n  Install them manually, then re-run:`)
-          if (missingDeps.length > 0) {
-            const installHint =
-              pm === 'npm' ? `npm install ${missingDeps.join(' ')}` : `${pm} add ${missingDeps.join(' ')}`
-            console.log(`  ${dim('$')} ${installHint}`)
-          }
-          if (missingDevDeps.length > 0) {
-            const installHint =
-              pm === 'npm'
-                ? `npm install --save-dev ${missingDevDeps.join(' ')}`
-                : `${pm} add -D ${missingDevDeps.join(' ')}`
-            console.log(`  ${dim('$')} ${installHint}`)
-          }
+          const installHint = pm === 'npm' ? 'npm install prisma-kb' : `${pm} add prisma-kb`
+          console.log(`  ${dim('$')} ${installHint}`)
           console.log(`  ${dim('$')} npx prisma-kb@latest bootstrap`)
 
           return formatBootstrapOutput({
@@ -362,12 +334,7 @@ ${bold('Examples')}
         if (shouldInstall) {
           const installSpinner = ora(`Installing ${depsLabel}...`).start()
           try {
-            if (missingDeps.length > 0) {
-              await addDependencies(baseDir, missingDeps)
-            }
-            if (missingDevDeps.length > 0) {
-              await addDevDependencies(baseDir, missingDevDeps)
-            }
+            await addDependencies(baseDir, allMissing)
             installSpinner.succeed(`Prisma dependencies installed`)
             stepsCompleted.push('deps')
           } catch (err) {
@@ -381,7 +348,7 @@ ${bold('Examples')}
       }
 
       // Reload config after deps are installed — prisma.config.ts imports
-      // dotenv/config, so this must happen after the deps gate above.
+      // prisma-kb/env, so this must happen after the deps gate above.
       let activeConfig = config
       if (!initialState.hasPrismaConfig && updatedState.hasPrismaConfig) {
         try {

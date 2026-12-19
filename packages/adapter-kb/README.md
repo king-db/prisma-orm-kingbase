@@ -10,7 +10,12 @@ two factories: `PrismaKbMysql` for the `kingbase-mysql` Prisma provider, and
 MySQL adapter options are exported as `PrismaKbMysqlOptions`, with
 `PrismaKbOptions` retained as a compatibility alias.
 
-Install this package together with the Prisma Kingbase Client distribution.
+This workspace module ships inside `prisma-kb`. Install it with
+`npm install prisma-kb` and import the adapters from the package root.
+
+```ts
+import { PrismaKbMysql, PrismaKbOracle } from 'prisma-kb'
+```
 
 `executeScript` is not implemented in either compatibility mode and throws
 `Not implemented yet`.

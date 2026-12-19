@@ -1,4 +1,5 @@
 {
+  "private": true,
   "name": "@prisma-kb/engines-version",
   "version": "7.10.0-kb.6",
   "description": "Engine revision metadata for the Prisma Kingbase distribution",

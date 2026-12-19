@@ -1,4 +1,5 @@
 {
+  "private": true,
   "name": "@prisma-kb/driver-adapter-utils",
   "version": "7.10.0-kb.4",
   "description": "Driver adapter utilities with Prisma Kingbase provider types.",

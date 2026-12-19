@@ -20,8 +20,6 @@ import { enginesVersion } from '@prisma-kb/engines'
 import { bold, dim, red } from 'kleur/colors'
 import os from 'os'
 
-import { getInstalledPrismaClientVersion } from './utils/getClientVersion'
-
 const packageJson = require('../package.json')
 
 /**
@@ -78,19 +76,17 @@ export class Version implements Command {
 
     const schemaEngineRows = [['Schema Engine', enginesInfo] as const]
 
-    const prismaClientVersion = await getInstalledPrismaClientVersion()
     const typescriptVersion = await getTypescriptVersion()
     const prismaCliPath = path.dirname(require.resolve('../package.json'))
 
     const rows = [
       [packageJson.name, packageJson.version],
-      ['@prisma-kb/client', prismaClientVersion ?? 'Not found'],
       ['Operating System', os.platform()],
       ['Architecture', os.arch()],
       ['Node.js', process.version],
       ['TypeScript', typescriptVersion],
       ['Query Compiler', 'enabled'],
-      ['PSL', `@prisma-kb/prisma-schema-wasm ${wasm.prismaSchemaWasmVersion}`],
+      ['PSL', `@prisma-kb/engine-bundle/prisma-schema-wasm ${wasm.prismaSchemaWasmVersion}`],
       ...schemaEngineRows,
 
       ['Default Engines Hash', enginesVersion],

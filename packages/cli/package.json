@@ -1,5 +1,6 @@
 {
-  "version": "7.10.0-kb.6",
+  "private": true,
+  "version": "7.10.0-kb.7",
   "name": "prisma-kb",
   "description": "Prisma CLI distribution with Kingbase MySQL and Kingbase Oracle support.",
   "keywords": [
@@ -77,6 +78,7 @@
   },
   "types": "./dist/cli/src/types.d.ts",
   "exports": {
+    "./env": "./env.js",
     "./package.json": "./package.json",
     ".": {
       "require": {

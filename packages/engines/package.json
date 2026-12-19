@@ -1,4 +1,5 @@
 {
+  "private": true,
   "name": "@prisma-kb/engines",
   "version": "7.10.0-kb.6",
   "description": "Native schema-engine downloader for the Prisma Kingbase distribution",

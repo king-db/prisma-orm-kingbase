@@ -293,13 +293,8 @@ function getTypedSqlRuntimeBase(runtimeBase: string) {
 }
 
 function getDefaultOutdir(outputDir: string): string {
-  if (
-    outputDir.endsWith(path.normalize('node_modules/@prisma-kb/client')) ||
-    outputDir.endsWith(path.normalize('node_modules/@prisma/client'))
-  ) {
-    return path.join(outputDir, '../../.prisma/client')
-  }
-
+  // The unified generator already provides the final output location.
+  if (clientPkg.name === 'prisma-kb') return outputDir
   return path.join(outputDir, '../../.prisma/client')
 }
 
@@ -536,7 +531,7 @@ async function getGenerationDirs({
 }: GenerateClientOptions) {
   const isCustomOutput = generator.isCustomOutput === true
   const normalizedOutputDir = path.normalize(outputDir)
-  let userRuntimeImport = isCustomOutput ? './runtime' : '@prisma-kb/client/runtime'
+  let userRuntimeImport = isCustomOutput ? './runtime' : `${clientPkg.name}/runtime`
   let userOutputDir = isCustomOutput ? normalizedOutputDir : getDefaultOutdir(normalizedOutputDir)
 
   if (testMode && runtimeBase) {
@@ -591,7 +586,8 @@ async function verifyOutputDirectory(directory: string, datamodel: string, schem
 
     message.push('')
     message.push("You won't need to change your imports.")
-    message.push('Imports from `@prisma-kb/client` will be automatically forwarded to `.prisma/client`')
+    const entry = clientPkg.name === 'prisma-kb' ? 'prisma-kb/client' : clientPkg.name
+    message.push(`Imports from \`${entry}\` will be automatically forwarded to \`.prisma/client\``)
     const error = new Error(message.join('\n'))
     throw error
   }
@@ -634,12 +630,17 @@ async function copyRuntimeFiles({ from, to, runtimeName, sourceMaps }: CopyRunti
       const sourcePath = path.join(from, file)
       const targetPath = path.join(to, file)
 
-      if (file.endsWith('.js')) {
-        const content = await fs.readFile(sourcePath, 'utf-8')
-        await fs.writeFile(targetPath, addPreamble(content))
-      } else {
+      if (file.endsWith('.map')) {
         await fs.copyFile(sourcePath, targetPath)
+        return
       }
+      let content = await fs.readFile(sourcePath, 'utf-8')
+      if (clientPkg.name === 'prisma-kb') {
+        // A copied runtime lives outside the package. With isolated installs it
+        // cannot import transitive dependencies directly from the application.
+        content = content.replaceAll('@prisma/client-runtime-utils', 'prisma-kb/runtime-utils')
+      }
+      await fs.writeFile(targetPath, file.endsWith('.js') ? addPreamble(content) : content)
     }),
   )
 }

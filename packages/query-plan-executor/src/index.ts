@@ -1,4 +1,6 @@
-export { version } from '../package.json'
+import { version as packageVersion } from '../package.json'
+
+export const version: string = packageVersion
 export { parseDuration } from './formats/duration'
 export { parseInteger } from './formats/numeric'
 export { parseSize } from './formats/size'

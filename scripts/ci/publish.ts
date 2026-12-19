@@ -466,6 +466,10 @@ async function publish() {
     '--custom-dist-tag': String,
   })
 
+  if (args['--publish'] || args['--release']) {
+    throw new Error('Use pnpm run publish-all-dryrun or pnpm run publish-all for the unified prisma-kb distribution.')
+  }
+
   if (!process.env.GITHUB_REF_NAME) {
     throw new Error(`Missing env var GITHUB_REF_NAME`)
   }

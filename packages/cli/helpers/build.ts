@@ -26,9 +26,12 @@ const cliLifecyclePlugin: esbuild.Plugin = {
       // the schema Wasm packages are dependencies of @prisma/internals, so we resolve them from there
       const internalsPath = path.join(__dirname, '..', '..', 'internals')
 
-      const prismaWasmFile = require.resolve('@prisma-kb/prisma-schema-wasm/src/prisma_schema_build_bg.wasm', {
-        paths: [internalsPath],
-      })
+      const prismaWasmFile = require.resolve(
+        '@prisma-kb/engine-bundle/prisma-schema-wasm/src/prisma_schema_build_bg.wasm',
+        {
+          paths: [internalsPath],
+        },
+      )
       await fs.promises.copyFile(prismaWasmFile, './build/prisma_schema_build_bg.wasm')
 
       // the package's `exports` map exposes the JS bindings but not the .wasm file, so we resolve
@@ -68,9 +71,9 @@ async function copyClientWasmRuntime() {
         await fs.promises.copyFile(path.join(clientRuntimePath, file), `./build/${file}`)
       }
 
-      // @prisma-kb/query-compiler-wasm is a dependency of @prisma-kb/client, so we resolve it from there
+      // Resolve the unified engine bundle from the client workspace dependency.
       const wasmFilePath = require.resolve(
-        `@prisma-kb/query-compiler-wasm/${provider}/query_compiler_${build}_bg.wasm`,
+        `@prisma-kb/engine-bundle/query-compiler-wasm/${provider}/query_compiler_${build}_bg.wasm`,
         {
           paths: [clientPath],
         },
@@ -146,7 +149,7 @@ const cliDispatcherBuildConfig: BuildOptions = {
 const cliBuildConfig: BuildOptions = {
   name: 'cli',
   entryPoints: ['src/cli-entry.ts'],
-  outfile: 'build/cli',
+  outfile: process.env.PRISMA_KB_RELEASE_DIR ? path.join(process.env.PRISMA_KB_RELEASE_DIR, 'build/cli') : 'build/cli',
   bundle: true,
   external: ['better-sqlite3', 'esbuild'],
   emitTypes: false,
