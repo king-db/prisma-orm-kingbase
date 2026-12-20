@@ -21,8 +21,14 @@ testMatrix.setupTestSuite(
       ['gte', 5.25, [2, 6]],
       ['lte', -1.25, [5]],
     ] as const)('compares JSON numeric paths with %s %s', async (operator, threshold, ids) => {
+      const filters = {
+        gt: { path: '$.count', gt: threshold },
+        gte: { path: '$.count', gte: threshold },
+        lt: { path: '$.count', lt: threshold },
+        lte: { path: '$.count', lte: threshold },
+      }
       const rows = await prisma.jsonFilterItem.findMany({
-        where: { payload: { path: '$.count', [operator]: threshold } },
+        where: { payload: filters[operator] },
         orderBy: { id: 'asc' },
         select: { id: true },
       })

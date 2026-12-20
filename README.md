@@ -33,7 +33,7 @@
 
 本仓库是基于 Prisma ORM 7.10.0 的金仓 KingbaseES 社区适配版本。KB 项目使用本节中的包名、命令和配置；下方保留的上游 Prisma 文档使用官方包名。
 
-从统一发行版开始，应用只需要安装一个运行时依赖 `prisma-kb`，其中包含 CLI、Client 运行时和两种金仓适配器。下文示例适用于统一包，旧版 `7.10.0-kb.6` 及更早版本仍需使用原有分包。
+从统一发行版开始，Prisma 相关依赖只需要安装一个包 `prisma-kb`，其中包含 CLI、Client 运行时和两种金仓适配器。下文示例适用于统一包，旧版 `7.10.0-kb.6` 及更早版本仍需使用原有分包。
 
 Kingbase provider 和 SQL 方言支持已包含在适配发行版的配套组件中：CLI 和引擎根据 schema 中的 `kingbase-mysql` 或 `kingbase-oracle` 选择对应连接器及方言；应用导入 `PrismaKbMysql` 或 `PrismaKbOracle`，将适配器通过 `new PrismaClient({ adapter })` 传入客户端。内部依赖随 npm 安装，原生 Schema Engine 按下方说明下载，用户无需手工注册方言或修改框架源码。
 
@@ -44,46 +44,109 @@ Kingbase provider 和 SQL 方言支持已包含在适配发行版的配套组件
 
 两个适配器均使用 `kingbasedb` Node.js 驱动。查询由 Rust Query Compiler 编译，通过 TypeScript 查询解释器和驱动适配器执行；迁移和内省使用配套的原生 Schema Engine。
 
-### 安装与初始化
+### 快速上手（KES MySQL 兼容模式）
 
-应用运行环境要求 Node.js `^20.19 || ^22.12 || >=24.0`。在新项目中执行以下命令。统一版本发布到 `latest` 前，请将安装命令里的 `prisma-kb` 换成本地构建的 `.tgz` 路径。
+以下流程以 [Prisma 官方 MySQL 快速开始](https://www.prisma.io/docs/v7/prisma-orm/quickstart/mysql) 为基础，安装 `latest` 标签对应的 `prisma-kb` 版本，完成配置、迁移、生成客户端，以及新增用户和关联文章、查询并展示结果。
+
+开始前准备好 Node.js `^20.19 || ^22.12 || >=24.0`、可访问的 KES MySQL 兼容模式实例、一个空的演示数据库和连接账号。本流程已在 Node.js 22.23.2、KES R3 V009R003C018 MySQL 兼容模式下验证。
+
+#### 1. 创建项目并安装依赖
 
 ```sh
+mkdir hello-prisma-kes
+cd hello-prisma-kes
 npm init -y
-npm install prisma-kb
+npm install prisma-kb dotenv
 npm install --save-dev typescript tsx @types/node
 npx tsc --init
-npm pkg set type=module
 ```
+
+`prisma-kb` 包含 CLI、客户端运行时和金仓适配器。安装时需要访问 npm 和当前平台的原生 Schema Engine 下载镜像。
 
 使用 pnpm 时，如果安装提示跳过了 `prisma-kb` 的构建脚本，可在 `pnpm approve-builds` 中选择该包，允许安装脚本下载当前平台的 Schema Engine。
 
-下面以 MySQL 兼容模式为例：
+#### 2. 启用 ESM 并配置 TypeScript
+
+在 `package.json` 现有内容中添加以下字段，保留已有依赖及其他字段：
+
+```json
+{
+  "type": "module"
+}
+```
+
+将 `tsconfig.json` 替换为以下配置：
+
+```json
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2023",
+    "strict": true,
+    "esModuleInterop": true,
+    "ignoreDeprecations": "6.0",
+    "types": ["node"]
+  }
+}
+```
+
+#### 3. 初始化 Prisma 项目
+
+以下命令均在新项目 `hello-prisma-kes` 根目录执行：
 
 ```sh
 npx prisma-kb init --datasource-provider kingbase-mysql --output ../generated/prisma
 ```
 
-在 `.env` 中设置连接地址，并将占位内容替换为实际连接信息：
+初始化后会创建 `prisma/schema.prisma`、`prisma.config.ts` 和 `.env`。客户端稍后生成到项目根目录的 `generated/prisma`。
+
+#### 4. 配置数据库连接
+
+编辑 `.env`，将账号、密码、地址、端口和数据库名替换为实际连接信息：
 
 ```dotenv
-DATABASE_URL="kingbase-mysql://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA"
+DATABASE_URL="kingbase-mysql://USER:PASSWORD@HOST:PORT/kes_demo?schema=public"
 ```
 
-`prisma.config.ts` 负责 CLI 的数据库连接配置：
+使用 `kingbase-mysql://` 协议和金仓实例实际端口，验证环境的端口为 `54326`。密码中的 `@`、`#`、`%` 等特殊字符需要做 URL 编码，`.env` 应加入 `.gitignore`。
+
+将 `prisma.config.ts` 替换为以下内容：
 
 ```ts
-import 'prisma-kb/env'
-import { defineConfig, env } from 'prisma-kb/config'
+import 'dotenv/config'
+import { defineConfig } from 'prisma-kb/config'
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
-  datasource: { url: env('DATABASE_URL') },
+  datasource: { url: process.env['DATABASE_URL'] },
 })
 ```
 
-`prisma/schema.prisma` 中配置 provider 和模型，数据库 URL 放在配置文件中：
+`migrate dev` 会使用影子库检查迁移，账号需具备建库和建表权限。没有建库权限时，请管理员准备影子库，并在 `prisma.config.ts` 的 `datasource` 中配置 `shadowDatabaseUrl`。
+
+#### 5. 准备客户端连接代码
+
+在项目根目录创建 `lib` 文件夹，新建 `lib/prisma.ts`：
+
+```ts
+import 'dotenv/config'
+import { PrismaKbMysql } from 'prisma-kb'
+import { PrismaClient } from '../generated/prisma/client'
+
+const connectionString = process.env.DATABASE_URL
+if (!connectionString) throw new Error('请先配置 DATABASE_URL')
+
+const adapter = new PrismaKbMysql(connectionString)
+export const prisma = new PrismaClient({ adapter })
+```
+
+`PrismaKbMysql` 读取同一条 `DATABASE_URL`。`PrismaClient` 使用下一步生成的本项目客户端。
+
+#### 6. 定义数据模型
+
+将 `prisma/schema.prisma` 替换为以下内容。沿用官方 User／Post 结构，一个用户可以关联多篇文章：
 
 ```prisma
 generator client {
@@ -99,38 +162,122 @@ model User {
   id    Int     @id @default(autoincrement())
   email String  @unique
   name  String?
+  posts Post[]
+}
+
+model Post {
+  id        Int     @id @default(autoincrement())
+  title     String
+  content   String? @db.Text
+  published Boolean @default(false)
+  author    User    @relation(fields: [authorId], references: [id])
+  authorId  Int
 }
 ```
 
-创建数据库对象并生成 Client：
+#### 7. 迁移建表并生成客户端
 
 ```sh
 npx prisma-kb migrate dev --name init
 npx prisma-kb generate
 ```
 
-在项目根目录创建 `index.ts`：
+迁移完成后，数据库中会有 `User`、`Post` 表和迁移记录，本地会生成 `prisma/migrations/<时间戳>_init/migration.sql` 和 `generated/prisma/client.ts`。终端显示数据库与模型同步，以及 `Generated Prisma Client` 后，继续执行首次查询。
+
+`migrate dev` 用于开发环境，本流程应在空的演示库中执行。
+
+#### 8. 编写示例脚本
+
+在项目根目录新建 `script.ts`，先创建 Alice 和一篇 Hello World 文章，再查询全部用户及各自的文章：
 
 ```ts
-import 'prisma-kb/env'
-import { PrismaKbMysql } from 'prisma-kb'
-import { PrismaClient } from './generated/prisma/client'
+import { prisma } from './lib/prisma'
 
-const adapter = new PrismaKbMysql(process.env.DATABASE_URL!)
-const prisma = new PrismaClient({ adapter })
+async function main() {
+  const user = await prisma.user.create({
+    data: {
+      name: 'Alice',
+      email: 'alice@prisma.io',
+      posts: {
+        create: {
+          title: 'Hello World',
+          content: 'This is my first post!',
+          published: true,
+        },
+      },
+    },
+    include: {
+      posts: true,
+    },
+  })
+  console.log('Created user:', user)
 
-try {
-  console.log(await prisma.user.findMany())
-} finally {
-  await prisma.$disconnect()
+  // Fetch all users with their posts
+  const allUsers = await prisma.user.findMany({
+    include: {
+      posts: true,
+    },
+  })
+  console.log('All users:', JSON.stringify(allUsers, null, 2))
 }
+
+main()
+  .then(async () => {
+    await prisma.$disconnect()
+  })
+  .catch(async (e) => {
+    console.error(e)
+    await prisma.$disconnect()
+    process.exit(1)
+  })
 ```
 
-运行应用：
+#### 9. 运行并查看输出
 
 ```sh
-npx tsx index.ts
+npx tsx script.ts
 ```
+
+空库首次执行时，输出示意如下，主键以数据库实际生成结果为准：
+
+```text
+Created user: {
+  id: 1, email: 'alice@prisma.io', name: 'Alice',
+  posts: [{
+    id: 1, title: 'Hello World',
+    content: 'This is my first post!',
+    published: true, authorId: 1
+  }]
+}
+All users: [
+  {
+    "id": 1,
+    "email": "alice@prisma.io",
+    "name": "Alice",
+    "posts": [
+      {
+        "id": 1,
+        "title": "Hello World",
+        "content": "This is my first post!",
+        "published": true,
+        "authorId": 1
+      }
+    ]
+  }
+]
+```
+
+`posts` 数组包含 Alice 的文章，表明新增和关联查询均成功。示例数据会保留，重复运行前需更换 `email` 或清理本次记录，否则会触发唯一键冲突。
+
+可通过以下命令检查发行版本：
+
+```sh
+npx prisma-kb version --json
+```
+
+输出中可查看当前安装的版本和对应的引擎修订号。
+
+#### 切换到 Oracle 兼容模式
 
 使用 Oracle 兼容模式时，初始化命令改为：
 
@@ -138,7 +285,7 @@ npx tsx index.ts
 npx prisma-kb init --datasource-provider kingbase-oracle --output ../generated/prisma
 ```
 
-同时使用 `provider = "kingbase-oracle"`、`kingbase-oracle://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA` 连接地址，以及 `PrismaKbOracle` 适配器：
+同时使用 `provider = "kingbase-oracle"` 和 `kingbase-oracle://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA` 连接地址，将示例中 `Post.content` 的原生类型由 `@db.Text` 改为 `@db.Clob`，并在 `lib/prisma.ts` 中使用 `PrismaKbOracle` 适配器：
 
 ```ts
 import { PrismaKbOracle } from 'prisma-kb'
@@ -199,6 +346,35 @@ cd prisma-v7
 pnpm install
 pnpm build
 ```
+
+### KES 功能回归
+
+完成上述依赖安装和源码构建后，在仓库根目录的 `.db.env` 中配置测试连接。使用专用测试数据库，测试账号需具备创建和清理测试对象的权限。将占位内容替换为实际连接信息，保留 `schema=PRISMA_DB_NAME`，测试框架会为各组用例替换 schema 名称。
+
+```dotenv
+TEST_FUNCTIONAL_KINGBASE_MYSQL_URI="kingbase-mysql://USER:PASSWORD@HOST:PORT/TEST_DATABASE?schema=PRISMA_DB_NAME"
+TEST_FUNCTIONAL_KINGBASE_ORACLE_URI="kingbase-oracle://USER:PASSWORD@HOST:PORT/TEST_DATABASE?schema=PRISMA_DB_NAME"
+```
+
+在 `prisma-v7` 仓库根目录，分别运行两种兼容模式的功能测试。
+
+```sh
+# KES MySQL 兼容模式
+pnpm --filter @prisma-kb/client test:functional:code --adapter js_kb_mysql
+
+# KES Oracle 兼容模式
+pnpm --filter @prisma-kb/client test:functional:code --adapter js_kb_oracle
+```
+
+这些命令运行 `packages/client/tests/functional` 中矩阵已接入对应 KES 适配器的用例。终端会显示通过、失败、跳过和待实现数量。独立测试项目 `prisma7-kes-tests` 的方案用例需在该项目目录另行执行。
+
+适配器连接、参数转换及错误映射的单元测试可在仓库根目录运行。
+
+```sh
+pnpm --filter @prisma-kb/adapter-kb test
+```
+
+适配器行为及类型边界见[适配器说明](./packages/adapter-kb/README.md)。
 
 ### 框架打包与发布
 

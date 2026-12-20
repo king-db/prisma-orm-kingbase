@@ -113,6 +113,9 @@ session. `TimestampLocalTz` uses the server's plain TIMESTAMP representation;
 
 ## Functional tests
 
+For repository setup and KES regression commands, see the
+[root README](../../README.md#kes-功能回归).
+
 Configure `TEST_FUNCTIONAL_KINGBASE_MYSQL_URI` and
 `TEST_FUNCTIONAL_KINGBASE_ORACLE_URI` in `.db.env` with connections to dedicated
 test databases. From the repository root, select the command for the mode being
