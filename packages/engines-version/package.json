@@ -8,7 +8,7 @@
   "license": "Apache-2.0",
   "author": "lifeng5210",
   "prisma": {
-    "enginesVersion": "ceb94d6829a6bb359f6422a774f506e6fc88936b"
+    "enginesVersion": "ff97cf5995bda73cf0ebf5c651b998d14c0a452e"
   },
   "repository": {
     "type": "git",

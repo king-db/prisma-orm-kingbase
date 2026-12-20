@@ -176,7 +176,9 @@ await prisma.user.findMany({
 
 ### 引擎与内部模块
 
-原生 Schema Engine 仍由安装脚本从 [原有镜像](https://lifeng5210.github.io/prisma-engines-binaries) 下载，支持通过 `PRISMA_ENGINES_MIRROR` 或 `PRISMA_BINARIES_MIRROR` 指定镜像。修订号来自 `packages/engines-version/package.json`，可通过 `npx prisma-kb version --json` 核对。两类 Wasm 从统一的 `@prisma-kb/engine-bundle@7.10.0-kb.7` 构建并随框架包分发。框架元数据分别记录原生引擎修订 `enginesVersion` 和 Wasm 源码修订 `wasmEnginesVersion`，本次保持原生引擎修订。
+原生 Schema Engine 由安装脚本从 [原有镜像](https://lifeng5210.github.io/prisma-engines-binaries) 下载，支持通过 `PRISMA_ENGINES_MIRROR` 或 `PRISMA_BINARIES_MIRROR` 指定镜像。修订号来自 `packages/engines-version/package.json`，可通过 `npx prisma-kb version --json` 核对。
+
+`prisma-kb@7.10.0-kb.8` 随包提供的两类 Wasm 来自 `@prisma-kb/engine-bundle@7.10.0-kb.7`。框架包的 `enginesVersion` 和 `wasmEnginesVersion` 分别记录原生引擎和 Wasm 的源码修订号，本版均为 `ff97cf5995bda73cf0ebf5c651b998d14c0a452e`。
 
 需要通过代码获取本地引擎目录和修订号时，可从 `prisma-kb/engines` 导入 `getEnginesPath` 和 `enginesVersion`。内部查询计划执行器保留在 `prisma-kb/query-plan-executor`，普通金仓直连应用无需导入。
 
