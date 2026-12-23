@@ -1,7 +1,14 @@
 import { type ArgType, type ColumnType, ColumnTypeEnum } from '@prisma-kb/driver-adapter-utils'
 
 import { FIRST_NORMAL_OBJECT_ID } from './constants'
-import { normalizeBytesResult, normalizeMoney, normalizeTimeTz } from './conversion'
+import {
+  formatIsoYear,
+  normalizeBytesResult,
+  normalizeDateResult,
+  normalizeMoney,
+  normalizeTimestampText,
+  normalizeTimeTz,
+} from './conversion'
 
 /** PostgreSQL wire-protocol OIDs exposed by Kingbase Oracle mode. */
 const PostgresTypeId = {
@@ -282,7 +289,7 @@ function mapOracleResultValue(value: unknown, typeId?: number): unknown {
   }
 
   if (typeId !== undefined && dateTypeIds.has(typeId)) {
-    return value instanceof Date ? formatDate(value) : String(value).slice(0, 10)
+    return normalizeDateResult(value)
   }
 
   if (typeId === PostgresTypeId.MONEY && typeof value === 'string') return normalizeMoney(value)
@@ -331,10 +338,6 @@ function formatDateTime(date: Date): string {
   )
 }
 
-function formatDate(date: Date): string {
-  return pad(date.getUTCFullYear(), 4) + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate())
-}
-
 function formatTime(date: Date): string {
   const ms = date.getUTCMilliseconds()
   return (
@@ -361,12 +364,7 @@ function normalizeDateTimeResult(value: unknown, preserveLocalWallTime = false):
     return value.toISOString()
   }
 
-  const text = String(value).replace(' ', 'T')
-  if (/[zZ]|[+-]\d{2}(?::?\d{2})?$/.test(text)) {
-    return text
-  }
-
-  return `${text}+00:00`
+  return normalizeTimestampText(value)
 }
 
 function formatOracleDateTime(date: Date): string {
@@ -376,7 +374,7 @@ function formatOracleDateTime(date: Date): string {
   // would shift Oracle DATE/TIMESTAMP values outside UTC environments.
   const ms = date.getMilliseconds()
   return (
-    pad(date.getFullYear(), 4) +
+    formatIsoYear(date.getFullYear()) +
     '-' +
     pad(date.getMonth() + 1) +
     '-' +

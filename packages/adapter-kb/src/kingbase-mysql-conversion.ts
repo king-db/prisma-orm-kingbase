@@ -1,7 +1,13 @@
 import { type ArgType, type ColumnType, ColumnTypeEnum, DriverAdapterError } from '@prisma-kb/driver-adapter-utils'
 
 import { FIRST_NORMAL_OBJECT_ID } from './constants'
-import { normalizeBytesResult, normalizeMoney, normalizeTimeTz } from './conversion'
+import {
+  normalizeBytesResult,
+  normalizeDateResult,
+  normalizeMoney,
+  normalizeTimestampText,
+  normalizeTimeTz,
+} from './conversion'
 
 /**
  * OIDs shared with PostgreSQL. The values come from postgres-types' generated
@@ -360,6 +366,8 @@ export const textTypeIds = new Set<number>([
   ...jsonTypeIds,
   PostgresTypeId.DATE,
   PostgresTypeId.TIMESTAMP,
+  // MySQL-mode TIMESTAMPTZ text omits its offset. Keep its driver parser;
+  // treating that text as offset-less UTC would silently shift the instant.
   KingbaseMysqlTypeId.SYS_DATE,
   KingbaseMysqlTypeId.DATETIME,
   KingbaseMysqlTypeId.SYS_TIMESTAMP,
@@ -460,7 +468,7 @@ function mapResultValue(value: unknown, typeId?: number, typeModifier?: number):
   }
 
   if (typeId !== undefined && dateTypeIds.has(typeId)) {
-    return value instanceof Date ? formatDate(value) : String(value).slice(0, 10)
+    return normalizeDateResult(value)
   }
 
   if (typeId === PostgresTypeId.MONEY && typeof value === 'string') return normalizeMoney(value)
@@ -492,12 +500,7 @@ function normalizeDateTimeResult(value: unknown): string {
     return value.toISOString()
   }
 
-  const text = String(value).replace(' ', 'T')
-  if (/[zZ]|[+-]\d{2}(?::?\d{2})?$/.test(text)) {
-    return text
-  }
-
-  return `${text}+00:00`
+  return normalizeTimestampText(value)
 }
 
 function normalizeSingleBit(value: unknown): Buffer {

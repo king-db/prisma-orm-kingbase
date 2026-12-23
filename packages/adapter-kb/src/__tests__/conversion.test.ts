@@ -10,6 +10,60 @@ for (const [mode, map, uri, Factory] of [
   ['mysql', mapRow, process.env.TEST_KINGBASE_MYSQL_URI, PrismaKbMysqlAdapterFactory],
   ['oracle', mapOracleRow, process.env.TEST_KINGBASE_ORACLE_URI, PrismaKbOracleAdapterFactory],
 ] as const) {
+  test.each([
+    ['2026-01-02', '2026-01-02'],
+    ['0044-03-15 BC', '-000043-03-15'],
+    ['0001-01-01 BC', '0000-01-01'],
+    ['10000-01-01', '+010000-01-01'],
+  ])(mode + ' preserves the full DATE year in %s', (input, expected) => {
+    expect(map([input], [{ dataTypeID: 1082 }])).toEqual([expected])
+  })
+
+  test.each([
+    ['0044-03-15 10:11:12.123456 BC', '-000043-03-15T10:11:12.123456+00:00', 1114],
+    ['10000-01-01 10:11:12.123456', '+010000-01-01T10:11:12.123456+00:00', 1114],
+    ['2026-01-02 10:11:12.123456+08', '2026-01-02T10:11:12.123456+08', 1184],
+  ])(mode + ' preserves timestamp precision and era in %s', (input, expected, dataTypeID) => {
+    expect(map([input], [{ dataTypeID }])).toEqual([expected])
+  })
+
+  test.each([1082, 1114, 1184])(mode + ' rejects infinite date/time values for OID %s', (dataTypeID) => {
+    for (const input of ['infinity', '-infinity', Infinity, -Infinity]) {
+      expect(() => map([input], [{ dataTypeID }])).toThrow(/infinite date\/time/i)
+    }
+  })
+
+  test.skipIf(!uri)('real ' + mode + ' preserves extended years and timestamp microseconds', async () => {
+    const adapter = await new Factory({ connectionString: uri!, max: 1 }).connect()
+    try {
+      await adapter.executeRaw({ sql: "SET TIME ZONE 'UTC'", args: [], argTypes: [] })
+      const result = await adapter.queryRaw({
+        sql: `SELECT '0044-03-15 BC'::pg_catalog.date,
+                     '10000-01-01'::pg_catalog.date,
+                     '0044-03-15 10:11:12.123456 BC'::pg_catalog.timestamp,
+                     '2026-01-02 10:11:12.123456'::pg_catalog.timestamp`,
+        args: [],
+        argTypes: [],
+      })
+      expect(result.rows).toEqual([
+        ['-000043-03-15', '+010000-01-01', '-000043-03-15T10:11:12.123456+00:00', '2026-01-02T10:11:12.123456+00:00'],
+      ])
+      if (mode === 'oracle') {
+        await adapter.executeRaw({ sql: "SET TIME ZONE 'Asia/Shanghai'", args: [], argTypes: [] })
+        const zoned = await adapter.queryRaw({
+          // Historical Shanghai offsets include seconds (+08:05:43).
+          // Preserve the driver's handling instead of guessing an offset.
+          sql: "SELECT '1800-01-02 10:11:12.123456+00'::pg_catalog.timestamptz",
+          args: [],
+          argTypes: [],
+        })
+        expect(zoned.rows).toEqual([['1800-01-02T10:11:12.123Z']])
+      }
+    } finally {
+      await adapter.dispose()
+    }
+  })
+
   test(mode + ' decodes empty, hex and escaped bytes without converting SQL NULL', () => {
     const input = ['', null, '0x', '\\x', '0x0001', '\\x0001', '\\000\\001abc', '\\\\']
     expect(
