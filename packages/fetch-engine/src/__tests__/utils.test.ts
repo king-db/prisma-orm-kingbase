@@ -60,11 +60,11 @@ describe('custom native engine URLs', () => {
     [BinaryType.SchemaEngineBinary, 'windows', 'schema-engine.exe.gz'],
     [BinaryType.QueryEngineBinary, 'windows', 'query-engine.exe.gz'],
     [BinaryType.QueryEngineLibrary, 'windows', 'query_engine.dll.node.gz'],
-  ] as const)('locates the published v5 %s for %s', (binaryName, binaryTarget, file) => {
+  ] as const)('builds the KES v5 distribution URL for %s on %s', (binaryName, binaryTarget, file) => {
     delete process.env.PRISMA_BINARIES_MIRROR
-    process.env.PRISMA_ENGINES_MIRROR = 'https://lifeng5210.github.io/prisma-engines-binaries'
+    process.env.PRISMA_ENGINES_MIRROR = 'https://king-db.github.io/prisma-engine-release'
     expect(getDownloadUrl({ channel: 'all_commits', version: enginesVersion, binaryTarget, binaryName })).toBe(
-      `https://lifeng5210.github.io/prisma-engines-binaries/all_commits/${enginesVersion}/${binaryTarget}/${file}`,
+      `https://king-db.github.io/prisma-engine-release/all_commits/${enginesVersion}/${binaryTarget}/${file}`,
     )
   })
 })

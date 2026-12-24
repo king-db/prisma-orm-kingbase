@@ -57,22 +57,39 @@ async function main() {
 
   let allPackageFolderNames = await fs.readdir(path.join(monorepoRoot, 'packages'))
   allPackageFolderNames = allPackageFolderNames.filter((p) => !p.includes('DS_Store'))
+  const allPackageFolders = allPackageFolderNames.map((p) => path.join(monorepoRoot, 'packages', p))
+  const localPackages = await Promise.all(
+    allPackageFolders.map(async (folder) => {
+      const pkg = JSON.parse(await fs.readFile(path.join(folder, 'package.json'), 'utf8')) as {
+        name: string
+        version: string
+      }
+      return { name: pkg.name, tarballName: `${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz` }
+    }),
+  )
+  const localPackageTarballs = new Map(localPackages.map(({ name, tarballName }) => [name, tarballName]))
+  const packageMapFile = path.join(e2eRoot, '.cache', 'local-packages.json')
+  await fs.mkdir(path.dirname(packageMapFile), { recursive: true })
+  await fs.writeFile(packageMapFile, JSON.stringify(Object.fromEntries(localPackageTarballs)))
 
   if (args['--skipPack'] === false) {
     // this process will need to modify some package.json, we save copies
     await $`pnpm -r exec cp package.json package.copy.json`
 
     // we prepare to replace references to local packages with their tarballs names
-    const localPackageNames = [...allPackageFolderNames.map((p) => `@prisma/${p}`), 'prisma']
-    const allPackageFolders = allPackageFolderNames.map((p) => path.join(monorepoRoot, 'packages', p))
     const allPkgJsonPaths = allPackageFolders.map((p) => path.join(p, 'package.json'))
-    const allPkgJson = allPkgJsonPaths.map((p) => require(p))
+    const allPkgJson = await Promise.all(
+      allPkgJsonPaths.map(async (p) => {
+        return JSON.parse(await fs.readFile(p, 'utf8')) as { dependencies?: Record<string, string> }
+      }),
+    )
 
     // replace references to unbundled local packages with built and packaged tarballs
     for (let i = 0; i < allPkgJson.length; i++) {
       for (const key of Object.keys(allPkgJson[i].dependencies ?? {})) {
-        if (localPackageNames.includes(key)) {
-          allPkgJson[i].dependencies[key] = `/tmp/${key.replace('@prisma/', 'prisma-')}-0.0.0.tgz`
+        const tarballName = localPackageTarballs.get(key)
+        if (tarballName) {
+          allPkgJson[i].dependencies[key] = `/tmp/${tarballName}`
         }
       }
 
@@ -93,8 +110,8 @@ async function main() {
   }
 
   const dockerVolumes = [
-    `/tmp/prisma-0.0.0.tgz:/tmp/prisma-0.0.0.tgz`, // hardcoded because folder doesn't match name
-    ...allPackageFolderNames.map((p) => `/tmp/prisma-${p}-0.0.0.tgz:/tmp/prisma-${p}-0.0.0.tgz`),
+    ...localPackages.map(({ tarballName }) => `/tmp/${tarballName}:/tmp/${tarballName}`),
+    `${packageMapFile}:/tmp/prisma-e2e-packages.json`,
     `${path.join(monorepoRoot, 'packages', 'engines')}:/engines`,
     `${path.join(monorepoRoot, 'packages', 'client')}:/client`,
     `${e2eRoot}:/e2e`,

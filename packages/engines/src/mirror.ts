@@ -1,4 +1,4 @@
-export const PRISMA_KB_ENGINES_MIRROR = 'https://lifeng5210.github.io/prisma-engines-binaries'
+export const PRISMA_KB_ENGINES_MIRROR = 'https://king-db.github.io/prisma-engine-release'
 
 /** Use the Kingbase mirror unless the caller has configured a mirror. */
 export function configureEnginesMirror(): void {

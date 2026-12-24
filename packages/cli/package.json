@@ -30,12 +30,12 @@
   "main": "build/index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prisma/prisma.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://www.prisma.io",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "author": "Tim Suchanek <suchanek@prisma.io>",
-  "bugs": "https://github.com/prisma/prisma/issues",
+  "bugs": "https://github.com/king-db/prisma-orm-kingbase/issues",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=16.13"

@@ -126,14 +126,14 @@
   "engines": {
     "node": ">=16.13"
   },
-  "homepage": "https://www.prisma.io",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prisma/prisma.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/client"
   },
   "author": "Tim Suchanek <suchanek@prisma.io>",
-  "bugs": "https://github.com/prisma/prisma/issues",
+  "bugs": "https://github.com/king-db/prisma-orm-kingbase/issues",
   "scripts": {
     "dev": "DEV=true tsx helpers/build.ts",
     "build": "tsx helpers/build.ts",

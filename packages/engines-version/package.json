@@ -11,5 +11,10 @@
   "files": [
     "index.js",
     "index.d.ts"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
+    "directory": "packages/engines-version"
+  }
 }

@@ -40,6 +40,8 @@ rm -f /e2e/$NAME/LOGS.txt
   # copy some necessary files that are needed for all the tests to run well
   cp tsconfig.base.json /test/tsconfig.base.json;
   cp jest.config.js /test/$NAME/jest.config.js;
+  # Rewrite local package references and CLI commands only in the disposable container copy.
+  node /test/_utils/prepare-packages.cjs "/test/$BASE_DIR" /tmp/prisma-e2e-packages.json;
   # execute the test by running the _steps.ts file with tsx
   cd /test/$NAME;
   tsx _steps.ts;

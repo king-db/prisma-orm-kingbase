@@ -22,7 +22,7 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@prisma-kb/prisma-schema-wasm": "link:../../../prisma-engines-v5/target/prisma-schema-wasm",
+    "@prisma-kb/prisma-schema-wasm": "5.22.0-kb.1",
     "fs-extra": "11.1.1"
   },
   "devDependencies": {

@@ -1220,8 +1220,8 @@ importers:
         specifier: workspace:*
         version: link:../engines
       '@prisma-kb/prisma-schema-wasm':
-        specifier: link:../../../prisma-engines-v5/target/prisma-schema-wasm
-        version: link:../../../prisma-engines-v5/target/prisma-schema-wasm
+        specifier: 5.22.0-kb.1
+        version: 5.22.0-kb.1
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
@@ -1559,8 +1559,8 @@ importers:
   packages/schema-files-loader:
     dependencies:
       '@prisma-kb/prisma-schema-wasm':
-        specifier: link:../../../prisma-engines-v5/target/prisma-schema-wasm
-        version: link:../../../prisma-engines-v5/target/prisma-schema-wasm
+        specifier: 5.22.0-kb.1
+        version: 5.22.0-kb.1
       fs-extra:
         specifier: 11.1.1
         version: 11.1.1
@@ -3789,15 +3789,15 @@ packages:
     resolution: {integrity: sha512-t2XdOfrVgcF7AW791FtdPS27NyNqcE1SpoXgk3HpziousvUMsJi4Q6NL3JyOBpsMOrvk94749o8yyonvX5quPw==}
     engines: {node: '>=16'}
 
+  /@prisma-kb/prisma-schema-wasm@5.22.0-kb.1:
+    resolution: {integrity: sha512-dsuGovquSSVtF1/oCovvMm6ldjSV2YO5aY0ZrVpbzWNPstZclAgeZ/piFqCcpRhj1z57YKzw/MyaraSIkJv/ng==}
+    dev: false
+
   /@prisma/mini-proxy@0.9.5:
     resolution: {integrity: sha512-0MLaxUjGbZGJGx9fIy1kbAH65hcZHCP6yes8xCTVcWumo64uzAxuvZdf5l1EPCZrDnj+iZNAy0U364oOAN+gXQ==}
     engines: {node: '>=16'}
     hasBin: true
     dev: true
-
-  /@prisma/prisma-schema-wasm@5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2:
-    resolution: {integrity: sha512-WPNB7SgTxF/rSHMa5o5/9AIINy4oVnRhvUkRzqR4Nfp8Hu9Q2IyUptxuiDuzRVJdjJBRi/U82sHTxyiD3oBBhQ==}
-    dev: false
 
   /@prisma/query-engine-wasm@5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2:
     resolution: {integrity: sha512-Hi50UODOQWc+sSNa0LsV88DfF0+d2kKXO+SSPMpWKQNAVZaLNYUrvwBlDzRVmSZTAh7pAAXYI153djs9eZBRzQ==}
