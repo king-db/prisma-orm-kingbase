@@ -86,6 +86,9 @@ async function main() {
     }),
   )
   const localPackageTarballs = new Map(localPackages.map(({ name, tarballName }) => [name, tarballName]))
+  const packageMapFile = path.join(e2eRoot, '.cache', 'local-packages.json')
+  await fs.mkdir(path.dirname(packageMapFile), { recursive: true })
+  await fs.writeFile(packageMapFile, JSON.stringify(Object.fromEntries(localPackageTarballs)))
 
   const prismaTmpDir = path.join(os.homedir(), '.local', 'share', 'prisma-tmp')
 
@@ -147,6 +150,7 @@ async function main() {
   const dockerVolume = (source: string, target: string) => `${source}:${target}${dockerVolumeOptions}`
   const dockerVolumes = [
     ...localPackages.map(({ tarballName }) => dockerVolume(`${prismaTmpDir}/${tarballName}`, `/tmp/${tarballName}`)),
+    dockerVolume(packageMapFile, '/tmp/prisma-e2e-packages.json'),
     dockerVolume(path.join(monorepoRoot, 'packages', 'engines'), '/engines'),
     dockerVolume(path.join(monorepoRoot, 'packages', 'client'), '/client'),
     dockerVolume(e2eRoot, '/e2e'),

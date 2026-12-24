@@ -7,7 +7,7 @@
   "types": "dist/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lifeng5210/prisma-v7.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/query-plan-executor"
   },
   "license": "Apache-2.0",

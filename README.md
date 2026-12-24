@@ -324,8 +324,8 @@ await prisma.user.findMany({
 以下步骤用于适配开发和自行构建发行包。
 
 ```sh
-git clone --branch kingbase https://github.com/lifeng5210/prisma-v7.git
-cd prisma-v7
+git clone --branch 7.10.0_kingbase https://github.com/king-db/prisma-orm-kingbase.git
+cd prisma-orm-kingbase
 ```
 
 本仓库开发推荐 Node.js 24，使用根 `package.json` 固定的 pnpm 11.13.1。安装依赖并构建：
@@ -344,7 +344,7 @@ TEST_FUNCTIONAL_KINGBASE_MYSQL_URI="kingbase-mysql://USER:PASSWORD@HOST:PORT/TES
 TEST_FUNCTIONAL_KINGBASE_ORACLE_URI="kingbase-oracle://USER:PASSWORD@HOST:PORT/TEST_DATABASE?schema=PRISMA_DB_NAME"
 ```
 
-在 `prisma-v7` 仓库根目录，分别运行两种兼容模式的功能测试。
+在仓库根目录，分别运行两种兼容模式的功能测试。
 
 ```sh
 # KES MySQL 兼容模式
@@ -371,7 +371,7 @@ pnpm --filter @prisma-kb/adapter-kb test
 
 ### 框架打包与发布
 
-本仓库统一发布一个 npm 包 `prisma-kb`，包含 CLI、客户端运行时和两种金仓适配器。代码修改完成并通过所需回归测试后，确认 npm 已登录且具有发布权限，在 `prisma-v7` 仓库根目录执行：
+本仓库统一发布一个 npm 包 `prisma-kb`，包含 CLI、客户端运行时和两种金仓适配器。代码修改完成并通过所需回归测试后，确认 npm 已登录且具有发布权限，在仓库根目录执行：
 
 ```sh
 RELEASE_VERSION=7.10.0-kb.9 CUSTOM_DIST_TAG=latest pnpm run publish-all
@@ -402,7 +402,7 @@ RELEASE_VERSION=7.10.0-kb.9 CUSTOM_DIST_TAG=latest pnpm run publish-all
 RELEASE_VERSION=7.10.0-kb.9 CUSTOM_DIST_TAG=latest pnpm run publish-all-dryrun
 ```
 
-只修改框架代码、继续使用现有配套引擎时，无需重复发布引擎包。如果同时更新引擎，应先构建并上传原生 Schema Engine 到镜像，再发布新的 `@prisma-kb/engine-bundle`，更新框架的 Wasm 构建依赖和原生引擎修订号，最后回归验证并发布框架包。引擎构建和发布命令见[金仓引擎仓库](https://github.com/lifeng5210/prisma-engines/tree/kingbase)。
+只修改框架代码、继续使用现有配套引擎时，无需重复发布引擎包。如果同时更新引擎，应先构建并上传原生 Schema Engine 到镜像，再发布新的 `@prisma-kb/engine-bundle`，更新框架的 Wasm 构建依赖和原生引擎修订号，最后回归验证并发布框架包。引擎构建和发布命令见[金仓引擎仓库](https://github.com/king-db/prisma-engines-kingbase/tree/7.10.0_kingbase)。
 
 源码仍保留各工作区包名，但对外统一发布 `prisma-kb`；不要进入 `packages/cli`、`packages/client` 等内部工作区分别发布。
 

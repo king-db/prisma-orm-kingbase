@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lifeng5210/prisma-v7.git",
+    "url": "git+https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/adapter-kb"
   },
   "scripts": {

@@ -121,14 +121,14 @@
   "engines": {
     "node": "^20.19 || ^22.12 || >=24.0"
   },
-  "homepage": "https://github.com/lifeng5210/prisma-v7",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lifeng5210/prisma-v7.git",
+    "url": "git+https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/client"
   },
   "author": "Tim Suchanek <suchanek@prisma.io>",
-  "bugs": "https://github.com/lifeng5210/prisma-v7/issues",
+  "bugs": "https://github.com/king-db/prisma-orm-kingbase/issues",
   "scripts": {
     "dev": "DEV=true tsx helpers/build.ts",
     "build": "tsx helpers/build.ts",

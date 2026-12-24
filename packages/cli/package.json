@@ -32,12 +32,12 @@
   "main": "build/index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lifeng5210/prisma-v7.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/lifeng5210/prisma-v7",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "author": "Tim Suchanek <suchanek@prisma.io>",
-  "bugs": "https://github.com/lifeng5210/prisma-v7/issues",
+  "bugs": "https://github.com/king-db/prisma-orm-kingbase/issues",
   "license": "Apache-2.0",
   "engines": {
     "node": "^20.19 || ^22.12 || >=24.0"

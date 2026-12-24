@@ -12,12 +12,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lifeng5210/prisma-v7.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/engines-version"
   },
-  "homepage": "https://github.com/lifeng5210/prisma-v7",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "bugs": {
-    "url": "https://github.com/lifeng5210/prisma-v7/issues"
+    "url": "https://github.com/king-db/prisma-orm-kingbase/issues"
   },
   "files": [
     "index.js",
