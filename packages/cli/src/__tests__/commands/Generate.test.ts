@@ -1,7 +1,10 @@
+import fs from 'node:fs'
 import path from 'node:path'
 
-import { BaseContext, jestConsoleContext, jestContext } from '@prisma/get-platform'
+import { BinaryType, getBinaryName } from '@prisma/fetch-engine'
+import { BaseContext, getBinaryTargetForCurrentPlatform, jestConsoleContext, jestContext } from '@prisma/get-platform'
 import { ClientEngineType, getClientEngineType } from '@prisma/internals'
+import { enginesVersion } from '@prisma-kb/engines'
 
 import { Generate } from '../../Generate'
 import { promotions, renderPromotion } from '../../utils/handlePromotions'
@@ -481,7 +484,7 @@ describe('--schema from project directory', () => {
     if (getClientEngineType() === ClientEngineType.Binary) {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -491,7 +494,7 @@ describe('--schema from project directory', () => {
     } else {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0) to ./@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0) to ./@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -517,7 +520,7 @@ describe('--schema from project directory', () => {
     if (getClientEngineType() === ClientEngineType.Binary) {
       expect(output).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -527,7 +530,7 @@ describe('--schema from project directory', () => {
     } else {
       expect(output).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0) to ./@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0) to ./@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -598,7 +601,7 @@ describe('--schema from parent directory', () => {
     if (getClientEngineType() === ClientEngineType.Binary) {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./subdirectory/@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./subdirectory/@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -608,7 +611,7 @@ describe('--schema from parent directory', () => {
     } else {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0) to ./subdirectory/@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0) to ./subdirectory/@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -636,7 +639,7 @@ describe('--schema from parent directory', () => {
     if (getClientEngineType() === ClientEngineType.Binary) {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./subdirectory/@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0, engine=binary) to ./subdirectory/@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -646,7 +649,7 @@ describe('--schema from parent directory', () => {
     } else {
       expect(result).toMatchInlineSnapshot(`
         "
-        ✔ Generated Prisma Client (v0.0.0) to ./subdirectory/@prisma/client in XXXms
+        ✔ Generated Prisma Client (v0.0.0) to ./subdirectory/@prisma-kb/client in XXXms
 
         Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -759,4 +762,47 @@ describe('with --sql', () => {
       `"Typed SQL is supported only for postgresql, cockroachdb, mysql, sqlite providers"`,
     )
   })
+})
+
+describe.each(['kingbase-mysql', 'kingbase-oracle'] as const)('%s native client generation', (provider) => {
+  test.each(['library', 'binary'] as const)(
+    'generates a %s client and copies the matching engine',
+    async (engineType) => {
+      ctx.fixture('init')
+      ctx.fs.write(
+        'prisma/schema.prisma',
+        `datasource db {
+  provider = "${provider}"
+  url = "${provider}://user:password@localhost:54321/app"
+}
+generator client {
+  provider = "prisma-client-js"
+  engineType = "${engineType}"
+  output = "../generated/client"
+}
+model CliRecord {
+  id Int @id
+  amount Decimal @db.Decimal(20, 2)
+}
+`,
+      )
+      const result = await ctx.cli('generate', '--schema', ctx.fs.path('prisma/schema.prisma'), '--no-hints')
+      expect(result.stdout).toContain('Generated Prisma Client')
+      const output = ctx.fs.path('generated/client')
+      const { Prisma, PrismaClient } = require(output)
+      expect(Prisma.prismaVersion.engine).toBe(enginesVersion)
+      const client = new PrismaClient()
+      try {
+        expect(client._engineConfig.activeProvider).toBe(provider)
+        expect(client._engineConfig.generator.config.engineType).toBe(engineType)
+        const target = await getBinaryTargetForCurrentPlatform()
+        const type = engineType === 'library' ? BinaryType.QueryEngineLibrary : BinaryType.QueryEngineBinary
+        expect(fs.existsSync(path.join(output, getBinaryName(type, target)))).toBe(true)
+        expect(fs.readFileSync(path.join(output, 'index.d.ts'), 'utf8')).toContain('CliRecord')
+      } finally {
+        await client.$disconnect()
+      }
+    },
+    60_000,
+  )
 })

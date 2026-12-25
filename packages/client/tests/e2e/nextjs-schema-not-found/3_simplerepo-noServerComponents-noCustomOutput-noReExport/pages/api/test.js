@@ -1,4 +1,4 @@
-const { PrismaClient } = require('@prisma/client')
+const { PrismaClient } = require('@prisma-kb/client')
 
 async function doPrismaQuery() {
   const prisma = new PrismaClient()

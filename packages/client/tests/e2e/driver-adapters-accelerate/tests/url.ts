@@ -12,9 +12,9 @@ describe('driver adapters cannot be used with accelerate', () => {
     process.env['DATABASE_URL'] = dbURL
   })
 
-  test('driver adapters cannot be used with accelerate via @prisma/client/wasm', () => {
+  test('driver adapters cannot be used with accelerate via @prisma-kb/client/wasm', () => {
     jest.isolateModules(() => {
-      const { PrismaClient } = require('@prisma/client/wasm')
+      const { PrismaClient } = require('@prisma-kb/client/wasm')
 
       const newClient = () =>
         new PrismaClient({
@@ -28,9 +28,9 @@ describe('driver adapters cannot be used with accelerate', () => {
     })
   })
 
-  test('driver adapters cannot be used with accelerate via @prisma/client/default', () => {
+  test('driver adapters cannot be used with accelerate via @prisma-kb/client/default', () => {
     jest.isolateModules(() => {
-      const { PrismaClient } = require('@prisma/client/default')
+      const { PrismaClient } = require('@prisma-kb/client/default')
 
       const newClient = () =>
         new PrismaClient({

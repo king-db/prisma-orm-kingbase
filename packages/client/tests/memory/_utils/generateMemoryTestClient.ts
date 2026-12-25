@@ -20,7 +20,7 @@ export async function generateMemoryTestClient(testDir: MemoryTestDir) {
     schemaPath: testDir.schemaFilePath,
     binaryPaths: { libqueryEngine: {}, queryEngine: {} },
     datasources: config.datasources,
-    outputDir: path.join(testDir.generatedDir, 'node_modules/@prisma/client'),
+    outputDir: path.join(testDir.generatedDir, 'node_modules/@prisma-kb/client'),
     copyRuntime: false,
     dmmf: dmmf,
     generator: generator,

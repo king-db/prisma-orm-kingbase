@@ -22,7 +22,7 @@ function addPackageJSON(pth) {
 }
 
 /**
- * Looks up for a `package.json` which is not `@prisma/cli` or `prisma` and returns the directory of the package
+ * Looks up for a `package.json` which is not a Prisma CLI package and returns the directory of the package
  * @param {string | null} startPath - Path to Start At
  * @param {number} limit - Find Up limit
  * @returns {string | null}
@@ -36,10 +36,10 @@ function findPackageRoot(startPath, limit = 10) {
     if (fs.existsSync(pkgPath)) {
       try {
         const pkg = require(pkgPath)
-        if (pkg.name && !['@prisma/cli', 'prisma'].includes(pkg.name)) {
+        if (pkg.name && !['@prisma/cli', 'prisma', 'prisma-kb'].includes(pkg.name)) {
           return pkgPath.replace('package.json', '')
         }
-      } catch {} // eslint-disable-line no-empty
+      } catch {}
     }
     currentPath = path.join(currentPath, '../')
   }
@@ -47,16 +47,16 @@ function findPackageRoot(startPath, limit = 10) {
 }
 
 /**
- * The `postinstall` hook of client sets up the ground and env vars for the `prisma generate` command,
+ * The `postinstall` hook of client sets up the ground and env vars for the `prisma-kb generate` command,
  * and runs it, showing a warning if the schema is not found.
  * - initializes the ./node_modules/.prisma/client folder with the default index(-browser).js/index.d.ts,
- *   which define a `PrismaClient` class stub that throws an error if instantiated before the `prisma generate`
+ *   which define a `PrismaClient` class stub that throws an error if instantiated before the `prisma-kb generate`
  *   command is successfully executed.
  * - sets the path of the root of the project (TODO: to verify) to the `process.env.PRISMA_GENERATE_IN_POSTINSTALL`
  *   variable, or `'true'` if the project root cannot be found.
- * - runs `prisma generate`, passing through additional information about the command that triggered the generation,
- *   which is useful for debugging/telemetry. It tries to use the local `prisma` package if it is installed, otherwise it
- *   falls back to the global `prisma` package. If neither options are available, it warns the user to install `prisma` first.
+ * - runs `prisma-kb generate`, passing through additional information about the command that triggered the generation,
+ *   which is useful for debugging/telemetry. It tries to use the local `prisma-kb` package if it is installed, otherwise it
+ *   falls back to the global `prisma-kb` package. If neither options are available, it warns the user to install `prisma-kb` first.
  */
 async function main() {
   if (process.env.INIT_CWD) {
@@ -89,7 +89,7 @@ async function main() {
       return
     }
     if (installedGlobally) {
-      await run('prisma', ['generate', '--postinstall', doubleQuote(getPostInstallTrigger())])
+      await run('prisma-kb', ['generate', '--postinstall', doubleQuote(getPostInstallTrigger())])
       return
     }
   } catch (e) {
@@ -104,38 +104,31 @@ async function main() {
     console.error(
       `${c.yellow(
         'warning',
-      )} In order to use "@prisma/client", please install Prisma CLI. You can install it with "npm add -D prisma".`,
+      )} In order to use "@prisma-kb/client", please install Prisma CLI. You can install it with "npm add -D prisma-kb".`,
     )
   }
 }
 
 function getLocalPackagePath() {
   try {
-    const packagePath = require.resolve('prisma/package.json')
+    const packagePath = require.resolve('prisma-kb/package.json')
     if (packagePath) {
-      return require.resolve('prisma')
+      return require.resolve('prisma-kb')
     }
-  } catch (e) {} // eslint-disable-line no-empty
-
-  // TODO: consider removing this
-  try {
-    const packagePath = require.resolve('@prisma/cli/package.json')
-    if (packagePath) {
-      return require.resolve('@prisma/cli')
-    }
-  } catch (e) {} // eslint-disable-line no-empty
+  } catch (e) {}
 
   return null
 }
 
 async function isInstalledGlobally() {
   try {
-    const result = await exec('prisma -v')
-    if (result.stdout.includes('@prisma/client')) {
+    const result = await exec('prisma-kb -v')
+    if (result.stdout.includes('@prisma-kb/client')) {
       return true
     } else {
-      console.error(`${c.yellow('warning')} You still have the ${c.bold('prisma')} cli (Prisma 1) installed globally.
-Please uninstall it with either ${c.green('npm remove -g prisma')} or ${c.green('yarn global remove prisma')}.`)
+      console.error(
+        `${c.yellow('warning')} The global ${c.bold('prisma-kb')} CLI did not report a Prisma Client version.`,
+      )
     }
   } catch (e) {
     return false
@@ -148,9 +141,11 @@ if (!process.env.PRISMA_SKIP_POSTINSTALL_GENERATE) {
       if (e.stderr) {
         if (e.stderr.includes(`Can't find schema.prisma`)) {
           console.error(
-            `${c.yellow('warning')} @prisma/client needs a ${c.bold('schema.prisma')} to function, but couldn't find it.
-        Please either create one manually or use ${c.bold('prisma init')}.
-        Once you created it, run ${c.bold('prisma generate')}.
+            `${c.yellow('warning')} @prisma-kb/client needs a ${c.bold(
+              'schema.prisma',
+            )} to function, but couldn't find it.
+        Please either create one manually or use ${c.bold('prisma-kb init')}.
+        Once you created it, run ${c.bold('prisma-kb generate')}.
         To keep Prisma related things separate, we recommend creating it in a subfolder called ${c.underline(
           './prisma',
         )} like so: ${c.underline('./prisma/schema.prisma')}\n`,
@@ -194,7 +189,7 @@ function run(cmd, params, cwd = process.cwd()) {
 /**
  * Copies our default "throw" files into the default generation folder. These
  * files are dummy and informative because they just throw an error to let the
- * user know that they have forgotten to run `prisma generate` or that they
+ * user know that they have forgotten to run `prisma-kb generate` or that they
  * don't have a a schema file yet. We only add these files at the default
  * location `node_modules/.prisma/client`.
  */
@@ -294,7 +289,7 @@ function makeDir(input) {
  * an error while attempting to get this value then the string constant
  * 'ERROR_WHILE_FINDING_POSTINSTALL_TRIGGER' is returned.
  * This information is just necessary for telemetry.
- * This is passed to `prisma generate` as a string like `--postinstall value`.
+ * This is passed to `prisma-kb generate` as a string like `--postinstall value`.
  */
 function getPostInstallTrigger() {
   /*

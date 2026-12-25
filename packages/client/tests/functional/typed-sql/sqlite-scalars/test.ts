@@ -1,7 +1,7 @@
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from '@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from '@prisma-kb/client'
 // @ts-ignore
-import * as Sql from '@prisma/client/sql'
+import * as Sql from '@prisma-kb/client/sql'
 import { expectTypeOf } from 'expect-type'
 
 import testMatrix from './_matrix'
@@ -119,7 +119,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['postgresql', 'mongodb', 'cockroachdb', 'sqlserver', 'mysql'],
+      from: ['postgresql', 'mongodb', 'cockroachdb', 'sqlserver', 'mysql', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'Focusing on sqlite only',
     },
     skipDriverAdapter: {

@@ -155,7 +155,7 @@ export async function getDMMF(options: GetDMMFOptions): Promise<DMMF.Document> {
         const panic = new RustPanic(
           /* message */ message,
           /* rustStack */ stack,
-          /* request */ '@prisma/prisma-schema-wasm get_dmmf',
+          /* request */ '@prisma-kb/prisma-schema-wasm get_dmmf',
           ErrorArea.FMT_CLI,
           /* schemaPath */ options.prismaPath,
           /* schema */ toMultipleSchemas(options.datamodel),

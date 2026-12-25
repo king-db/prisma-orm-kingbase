@@ -1,4 +1,3 @@
-import { enginesVersion } from '@prisma/engines'
 import { SqlQueryOutput } from '@prisma/generator-helper'
 import {
   arg,
@@ -21,6 +20,7 @@ import {
   parseEnvValue,
 } from '@prisma/internals'
 import { printSchemaLoadedMessage } from '@prisma/migrate'
+import { enginesVersion } from '@prisma-kb/engines'
 import fs from 'fs'
 import { blue, bold, dim, green, red, yellow } from 'kleur/colors'
 import logUpdate from 'log-update'
@@ -49,7 +49,7 @@ Generate artifacts (e.g. Prisma Client)
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma generate [options]
+  ${dim('$')} prisma-kb generate [options]
 
 ${bold('Options')}
           -h, --help   Display this help message
@@ -64,16 +64,16 @@ ${bold('Options')}
 ${bold('Examples')}
 
   With an existing Prisma schema
-    ${dim('$')} prisma generate
+    ${dim('$')} prisma-kb generate
 
   Or specify a schema
-    ${dim('$')} prisma generate --schema=./schema.prisma
+    ${dim('$')} prisma-kb generate --schema=./schema.prisma
 
   Run the command with multiple specific generators
-    ${dim('$')} prisma generate --generator client1 --generator client2
+    ${dim('$')} prisma-kb generate --generator client1 --generator client2
 
   Watch Prisma schema file and rerun after each change
-    ${dim('$')} prisma generate --watch
+    ${dim('$')} prisma-kb generate --watch
 
 `)
 
@@ -191,9 +191,9 @@ ${bold('Examples')}
       }
     } catch (errGetGenerators) {
       if (postinstallCwd) {
-        console.error(`${blue('info')} The postinstall script automatically ran \`prisma generate\`, which failed.
+        console.error(`${blue('info')} The postinstall script automatically ran \`prisma-kb generate\`, which failed.
 The postinstall script still succeeds but won't generate the Prisma Client.
-Please run \`${getCommandWithExecutor('prisma generate')}\` to see the errors.`)
+Please run \`${getCommandWithExecutor('prisma-kb generate')}\` to see the errors.`)
         return ''
       }
       if (watchMode) {
@@ -223,7 +223,7 @@ Please run \`${getCommandWithExecutor('prisma generate')}\` to see the errors.`)
     if (postinstallCwd && printBreakingChangesMessage && logger.should.warn()) {
       // skipping generate
       return `There have been breaking changes in Prisma Client since you updated last time.
-Please run \`prisma generate\` manually.`
+Please run \`prisma-kb generate\` manually.`
     }
 
     const watchingText = `\n${green('Watching...')} ${dim(schemaPath)}\n`
@@ -256,8 +256,8 @@ ${breakingChangesMessage}`
         const versionsOutOfSync = clientGeneratorVersion && pkg.version !== clientGeneratorVersion
         const versionsWarning =
           versionsOutOfSync && logger.should.warn()
-            ? `\n\n${yellow(bold('warn'))} Versions of ${bold(`prisma@${pkg.version}`)} and ${bold(
-                `@prisma/client@${clientGeneratorVersion}`,
+            ? `\n\n${yellow(bold('warn'))} Versions of ${bold(`prisma-kb@${pkg.version}`)} and ${bold(
+                `@prisma-kb/client@${clientGeneratorVersion}`,
               )} don't match.
 This might lead to unexpected behavior.
 Please make sure they have the same version.`
@@ -278,9 +278,9 @@ ${getHardcodedUrlWarning(config)}${breakingChangesStr}${versionsWarning}`
 
       if (this.hasGeneratorErrored) {
         if (postinstallCwd) {
-          logger.info(`The postinstall script automatically ran \`prisma generate\`, which failed.
+          logger.info(`The postinstall script automatically ran \`prisma-kb generate\`, which failed.
 The postinstall script still succeeds but won't generate the Prisma Client.
-Please run \`${getCommandWithExecutor('prisma generate')}\` to see the errors.`)
+Please run \`${getCommandWithExecutor('prisma-kb generate')}\` to see the errors.`)
           return ''
         }
         throw new Error(message)
@@ -382,7 +382,7 @@ async function getSchemaForGenerate(
       'https://pris.ly/d/prisma-schema-location',
     )}).
 If you have a Prisma schema file in a custom path, you will need to run
-\`prisma generate --schema=./path/to/your/schema.prisma\` to generate Prisma Client.
+\`prisma-kb generate --schema=./path/to/your/schema.prisma\` to generate Prisma Client.
 If you do not have a Prisma schema file yet, you can ignore this message.`)
     return null
   }

@@ -1,7 +1,7 @@
 import { AdapterProviders, Providers } from '../../_utils/providers'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 declare let Prisma: typeof PrismaNamespace
@@ -31,6 +31,8 @@ testMatrix.setupTestSuite(
             expect((result as Error).message).toContain('Raw query failed. Code: `21`. Message: `not an error`')
           }
           break
+        case Providers.KINGBASE_MYSQL:
+        case Providers.KINGBASE_ORACLE:
         case Providers.POSTGRESQL:
         case Providers.COCKROACHDB:
         case Providers.SQLSERVER:
@@ -68,6 +70,8 @@ testMatrix.setupTestSuite(
             expect((result as Error).message).toContain('Raw query failed. Code: `21`. Message: `not an error`')
           }
           break
+        case Providers.KINGBASE_MYSQL:
+        case Providers.KINGBASE_ORACLE:
         case Providers.POSTGRESQL:
         case Providers.COCKROACHDB:
         case Providers.SQLSERVER:

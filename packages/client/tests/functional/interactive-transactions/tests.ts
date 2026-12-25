@@ -5,7 +5,7 @@ import { Providers } from '../_utils/providers'
 import { NewPrismaClient } from '../_utils/types'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 declare let Prisma: typeof PrismaNamespace
@@ -771,14 +771,14 @@ testMatrix.setupTestSuite(
 
       testIsolationLevel(
         'read uncommitted',
-        provider !== Providers.SQLITE && provider !== Providers.COCKROACHDB,
+        provider !== Providers.SQLITE && provider !== Providers.COCKROACHDB && provider !== Providers.KINGBASE_ORACLE,
         async () => {
           await prisma.$transaction(
             async (tx) => {
               await tx.user.create({ data: { email: 'user@example.com' } })
             },
             {
-              // @ts-test-if: !['mongodb', 'sqlite', 'cockroachdb'].includes(provider)
+              // @ts-test-if: !['mongodb', 'sqlite', 'cockroachdb', 'kingbase-oracle'].includes(provider)
               isolationLevel: Prisma.TransactionIsolationLevel.ReadUncommitted,
             },
           )
@@ -788,14 +788,14 @@ testMatrix.setupTestSuite(
 
       testIsolationLevel(
         'repeatable read',
-        provider !== Providers.SQLITE && provider !== Providers.COCKROACHDB,
+        provider !== Providers.SQLITE && provider !== Providers.COCKROACHDB && provider !== Providers.KINGBASE_ORACLE,
         async () => {
           await prisma.$transaction(
             async (tx) => {
               await tx.user.create({ data: { email: 'user@example.com' } })
             },
             {
-              // @ts-test-if: !['mongodb', 'sqlite', 'cockroachdb'].includes(provider)
+              // @ts-test-if: !['mongodb', 'sqlite', 'cockroachdb', 'kingbase-oracle'].includes(provider)
               isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
             },
           )

@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker'
 
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 const email = faker.internet.email()
@@ -42,7 +42,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['sqlite', 'mysql', 'mongodb', 'cockroachdb', 'sqlserver'],
+      from: ['sqlite', 'mysql', 'mongodb', 'cockroachdb', 'sqlserver', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'json lists are supported only on postgresql',
     },
   },

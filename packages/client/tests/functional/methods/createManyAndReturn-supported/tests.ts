@@ -3,7 +3,7 @@ import { faker } from '@faker-js/faker'
 import { Providers } from '../../_utils/providers'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 
@@ -249,7 +249,7 @@ testMatrix.setupTestSuite(
         'D1 driver adapter does not return the correct number of created records. See https://github.com/prisma/team-orm/issues/1069',
     },
     optOut: {
-      from: [Providers.MONGODB, Providers.SQLSERVER, Providers.MYSQL],
+      from: [Providers.MONGODB, Providers.SQLSERVER, Providers.MYSQL, 'kingbase-mysql'],
       reason: 'Excluded dbs are missing the "ConnectorCapability::InsertReturning". They are tested separately.',
     },
   },

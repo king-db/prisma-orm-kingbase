@@ -279,7 +279,7 @@ import { Providers } from '../_utils/providers'
 import testMatrix from './_matrix'
 
 // @ts-ignore at the moment this is necessary for typechecks
-declare let prisma: import('@prisma/client').PrismaClient
+declare let prisma: import('@prisma-kb/client').PrismaClient
 
 testMatrix.setupTestSuite(
   (suiteConfig, suiteMeta) => {
@@ -366,7 +366,7 @@ Tests are created using `createMemoryTest` function:
 import { createMemoryTest } from '../_utils/createMemoryTest'
 
 //@ts-ignore
-type PrismaModule = typeof import('./.generated/node_modules/@prisma/client')
+type PrismaModule = typeof import('./.generated/node_modules/@prisma-kb/client')
 
 void createMemoryTest({
   async prepare({ PrismaClient }: PrismaModule) {
@@ -398,7 +398,7 @@ void createMemoryTest({
 
 ## How to use custom engines
 
-By default, you get the engines that are downloaded on postinstall in `@prisma/engines` thanks to `@prisma/engines-version`.
+By default, you get the engines that are downloaded on postinstall in `@prisma-kb/engines` thanks to `@prisma-kb/engines-version`.
 
 However, you may want to use a custom engine via from a branch in [`prisma/prisma-engines`](https://github.com/prisma/prisma-engines), or one that you've built locally.
 

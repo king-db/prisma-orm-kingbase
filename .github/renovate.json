@@ -19,8 +19,8 @@
   "rangeStrategy": "pin",
   "ignoreDeps": [
     "sqlite3",
-    "@prisma/engines-version",
-    "@prisma/prisma-schema-wasm",
+    "@prisma-kb/engines-version",
+    "@prisma-kb/prisma-schema-wasm",
     "redis",
     "@types/redis"
   ],
@@ -195,7 +195,7 @@
       "groupName": "e2e tests",
       "matchFileNames": ["packages/client/tests/e2e/**"],
       "schedule": ["before 7am on Wednesday"],
-      "matchPackageNames": ["!typescript", "!prisma", "!@prisma/client"]
+      "matchPackageNames": ["!typescript", "!prisma", "!@prisma-kb/client"]
     },
     {
       "groupName": "e2e tests - typescript",

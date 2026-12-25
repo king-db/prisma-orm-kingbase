@@ -1,5 +1,4 @@
 // describeIf is making eslint unhappy about the test names
-/* eslint-disable jest/no-identical-title */
 
 import { jestConsoleContext, jestContext } from '@prisma/get-platform'
 import path from 'path'
@@ -194,7 +193,7 @@ describe('postgresql', () => {
 
       ✔ Introspected 2 models and wrote them into with-directUrl-env.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     expect(ctx.mocked['console.error'].mock.calls.join('\n')).toMatchInlineSnapshot(`""`)

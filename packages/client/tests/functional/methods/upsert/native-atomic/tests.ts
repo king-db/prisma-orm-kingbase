@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker'
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { waitFor } from '../../../_utils/tests/waitFor'
 import { NewPrismaClient } from '../../../_utils/types'
@@ -433,7 +433,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['mongodb', 'mysql', 'sqlserver'],
+      from: ['mongodb', 'mysql', 'sqlserver', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'Other providers do not support native INSERT ... ON CONFLICT SET .. WHERE',
     },
     skipDefaultClientInstance: true,

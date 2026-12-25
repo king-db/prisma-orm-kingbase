@@ -1,7 +1,7 @@
 import { NewPrismaClient } from '../../_utils/types'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let newPrismaClient: NewPrismaClient<typeof PrismaClient>
 
@@ -43,7 +43,7 @@ testMatrix.setupTestSuite(
     skipDb: true,
     skipDefaultClientInstance: true,
     optOut: {
-      from: ['cockroachdb', 'mysql', 'postgresql', 'sqlite', 'sqlserver'],
+      from: ['cockroachdb', 'mysql', 'postgresql', 'sqlite', 'sqlserver', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'Test for MongoDB-specific errors',
     },
     skipDataProxy: {

@@ -7,7 +7,7 @@ import { NewPrismaClient } from '../_utils/types'
 import { providersNotSupportingRelationJoins, providersSupportingRelationJoins, RelationLoadStrategy } from './_common'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma-kb/client'
 
 let prisma: PrismaClient<PrismaNamespace.PrismaClientOptions, 'query'>
 declare let newPrismaClient: NewPrismaClient<typeof PrismaClient>
@@ -41,7 +41,7 @@ testMatrix.setupTestSuite(
         const lateralJoinQueryMatcher = expect.stringMatching('LEFT JOIN LATERAL')
 
         const relationJoinQueryMatcher = match(suiteConfig.provider)
-          .with(Providers.MYSQL, () => {
+          .with(Providers.MYSQL, Providers.KINGBASE_MYSQL, () => {
             // For MySQL, JSON_OBJECT is the only available indicator. We use correlated subqueries
             // rather than lateral joins, and 1:1 queries don't even have JSON aggregations or the
             // `__prisma_data__` column.

@@ -20,7 +20,7 @@ importers:
       '@microsoft/api-extractor':
         specifier: 7.47.7
         version: 7.47.7(@types/node@20.12.7)
-      '@prisma/engines':
+      '@prisma-kb/engines':
         specifier: workspace:*
         version: link:packages/engines
       '@sindresorhus/slugify':
@@ -203,7 +203,7 @@ importers:
 
   packages/accelerate-contract:
     devDependencies:
-      '@prisma/client':
+      '@prisma-kb/client':
         specifier: workspace:*
         version: link:../client
 
@@ -343,6 +343,9 @@ importers:
       '@planetscale/database':
         specifier: 1.18.0
         version: 1.18.0
+      '@prisma-kb/client':
+        specifier: workspace:*
+        version: link:../client
       '@prisma/adapter-d1':
         specifier: workspace:*
         version: link:../adapter-d1
@@ -361,16 +364,13 @@ importers:
       '@prisma/adapter-planetscale':
         specifier: workspace:*
         version: link:../adapter-planetscale
-      '@prisma/client':
-        specifier: workspace:*
-        version: link:../client
       '@prisma/pg-worker':
         specifier: workspace:*
         version: link:../pg-worker
       pg:
         specifier: 8.11.5
         version: 8.11.5
-      prisma:
+      prisma-kb:
         specifier: workspace:*
         version: link:../cli
       wrangler:
@@ -397,7 +397,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@prisma/engines':
+      '@prisma-kb/engines':
         specifier: workspace:*
         version: link:../engines
     optionalDependencies:
@@ -405,7 +405,7 @@ importers:
         specifier: 2.3.3
         version: 2.3.3
     devDependencies:
-      '@prisma/client':
+      '@prisma-kb/client':
         specifier: workspace:*
         version: link:../client
       '@prisma/debug':
@@ -594,6 +594,12 @@ importers:
       '@planetscale/database':
         specifier: 1.18.0
         version: 1.18.0
+      '@prisma-kb/engines':
+        specifier: workspace:*
+        version: link:../engines
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/adapter-d1':
         specifier: workspace:*
         version: link:../adapter-d1
@@ -618,12 +624,6 @@ importers:
       '@prisma/driver-adapter-utils':
         specifier: workspace:*
         version: link:../driver-adapter-utils
-      '@prisma/engines':
-        specifier: workspace:*
-        version: link:../engines
-      '@prisma/engines-version':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -864,12 +864,12 @@ importers:
 
   packages/engines:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -899,14 +899,16 @@ importers:
         specifier: 5.4.5
         version: 5.4.5
 
+  packages/engines-version: {}
+
   packages/fetch-engine:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
       '@prisma/get-platform':
         specifier: workspace:*
         version: link:../get-platform
@@ -1214,12 +1216,15 @@ importers:
 
   packages/internals:
     dependencies:
+      '@prisma-kb/engines':
+        specifier: workspace:*
+        version: link:../engines
+      '@prisma-kb/prisma-schema-wasm':
+        specifier: 5.22.0-kb.1
+        version: 5.22.0-kb.1
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines':
-        specifier: workspace:*
-        version: link:../engines
       '@prisma/fetch-engine':
         specifier: workspace:*
         version: link:../fetch-engine
@@ -1229,9 +1234,6 @@ importers:
       '@prisma/get-platform':
         specifier: workspace:*
         version: link:../get-platform
-      '@prisma/prisma-schema-wasm':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
       '@prisma/schema-files-loader':
         specifier: workspace:*
         version: link:../schema-files-loader
@@ -1398,12 +1400,12 @@ importers:
 
   packages/migrate:
     dependencies:
+      '@prisma-kb/engines-version':
+        specifier: workspace:*
+        version: link:../engines-version
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
-      '@prisma/engines-version':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
       '@prisma/generator-helper':
         specifier: workspace:*
         version: link:../generator-helper
@@ -1556,9 +1558,9 @@ importers:
 
   packages/schema-files-loader:
     dependencies:
-      '@prisma/prisma-schema-wasm':
-        specifier: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
-        version: 5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2
+      '@prisma-kb/prisma-schema-wasm':
+        specifier: 5.22.0-kb.1
+        version: 5.22.0-kb.1
       fs-extra:
         specifier: 11.1.1
         version: 11.1.1
@@ -3787,18 +3789,15 @@ packages:
     resolution: {integrity: sha512-t2XdOfrVgcF7AW791FtdPS27NyNqcE1SpoXgk3HpziousvUMsJi4Q6NL3JyOBpsMOrvk94749o8yyonvX5quPw==}
     engines: {node: '>=16'}
 
-  /@prisma/engines-version@5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2:
-    resolution: {integrity: sha512-2PTmxFR2yHW/eB3uqWtcgRcgAbG1rwG9ZriSvQw+nnb7c4uCr3RAcGMb6/zfE88SKlC1Nj2ziUvc96Z379mHgQ==}
+  /@prisma-kb/prisma-schema-wasm@5.22.0-kb.1:
+    resolution: {integrity: sha512-dsuGovquSSVtF1/oCovvMm6ldjSV2YO5aY0ZrVpbzWNPstZclAgeZ/piFqCcpRhj1z57YKzw/MyaraSIkJv/ng==}
+    dev: false
 
   /@prisma/mini-proxy@0.9.5:
     resolution: {integrity: sha512-0MLaxUjGbZGJGx9fIy1kbAH65hcZHCP6yes8xCTVcWumo64uzAxuvZdf5l1EPCZrDnj+iZNAy0U364oOAN+gXQ==}
     engines: {node: '>=16'}
     hasBin: true
     dev: true
-
-  /@prisma/prisma-schema-wasm@5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2:
-    resolution: {integrity: sha512-WPNB7SgTxF/rSHMa5o5/9AIINy4oVnRhvUkRzqR4Nfp8Hu9Q2IyUptxuiDuzRVJdjJBRi/U82sHTxyiD3oBBhQ==}
-    dev: false
 
   /@prisma/query-engine-wasm@5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2:
     resolution: {integrity: sha512-Hi50UODOQWc+sSNa0LsV88DfF0+d2kKXO+SSPMpWKQNAVZaLNYUrvwBlDzRVmSZTAh7pAAXYI153djs9eZBRzQ==}

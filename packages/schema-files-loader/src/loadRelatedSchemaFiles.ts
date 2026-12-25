@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { get_config } from '@prisma/prisma-schema-wasm'
+import { get_config } from '@prisma-kb/prisma-schema-wasm'
 
 import { LoadedFile, loadSchemaFiles } from './loadSchemaFiles'
 import { FilesResolver, realFsResolver } from './resolver'

@@ -6,7 +6,7 @@ import { waitFor } from '../../_utils/tests/waitFor'
 import { NewPrismaClient } from '../../_utils/types'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient<{ log: [{ emit: 'event'; level: 'query' }] }>
 declare let newPrismaClient: NewPrismaClient<typeof PrismaClient>
@@ -107,6 +107,12 @@ testMatrix.setupTestSuite(({ provider }, _suiteMeta, _clientMeta, cliMeta) => {
         }
         break
 
+      case Providers.KINGBASE_MYSQL:
+      case Providers.KINGBASE_ORACLE: {
+        const schema = new URL(globalThis['datasourceInfo'].databaseUrl).searchParams.get('schema')!
+        expect(executedBatchQuery!.replaceAll(schema, '')).toMatchSnapshot()
+        break
+      }
       case Providers.SQLITE:
         expect(executedBatchQuery).toMatchInlineSnapshot(
           `"SELECT \`main\`.\`User\`.\`id\`, \`main\`.\`User\`.\`email\`, \`main\`.\`User\`.\`age\`, \`main\`.\`User\`.\`name\` FROM \`main\`.\`User\` WHERE \`main\`.\`User\`.\`email\` IN (?,?,?,?) LIMIT ? OFFSET ?"`,

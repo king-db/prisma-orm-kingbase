@@ -1,18 +1,17 @@
-/* eslint-disable import/no-duplicates */
 import { neon, neonConfig, Pool as NeonPool } from '@neondatabase/serverless'
 import { PrismaNeon, PrismaNeonHTTP } from '@prisma/adapter-neon'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaPg as PrismaPgWorker } from '@prisma/adapter-pg-worker'
-import { PrismaClient } from '@prisma/client'
-// @ts-ignore no types available
-import * as G1 from '@prisma/client/generator-build'
-// @ts-ignore no types available
-import * as G2 from '@prisma/client/generator-build/index.js'
-import { PrismaClientKnownRequestError as E1 } from '@prisma/client/runtime/library'
-import { PrismaClientKnownRequestError as E2 } from '@prisma/client/runtime/library.js'
 import { withAccelerate } from '@prisma/extension-accelerate'
 import { readReplicas } from '@prisma/extension-read-replicas'
 import { Pool as PgWorkerPool } from '@prisma/pg-worker'
+import { PrismaClient } from '@prisma-kb/client'
+// @ts-ignore no types available
+import * as G1 from '@prisma-kb/client/generator-build'
+// @ts-ignore no types available
+import * as G2 from '@prisma-kb/client/generator-build/index.js'
+import { PrismaClientKnownRequestError as E1 } from '@prisma-kb/client/runtime/library'
+import { PrismaClientKnownRequestError as E2 } from '@prisma-kb/client/runtime/library.js'
 import { Pool as PgPool } from 'pg'
 import ws from 'ws'
 

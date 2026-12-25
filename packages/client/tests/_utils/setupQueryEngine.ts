@@ -1,5 +1,5 @@
-import { enginesVersion } from '@prisma/engines'
 import { BinaryPaths, download } from '@prisma/fetch-engine'
+import { enginesVersion } from '@prisma-kb/engines'
 import path from 'path'
 
 /**

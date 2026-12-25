@@ -40,7 +40,7 @@ void executeSteps({
 async function hasEngineFile() {
   const prismaPath = path.dirname(
     require.resolve('.prisma/client', {
-      paths: [path.dirname(require.resolve('@prisma/client'))],
+      paths: [path.dirname(require.resolve('@prisma-kb/client'))],
     }),
   )
 

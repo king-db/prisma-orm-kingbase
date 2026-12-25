@@ -1,6 +1,6 @@
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
 import { ClientEngineType } from '@prisma/internals'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { NewPrismaClient } from '../../_utils/types'
 import { defaultTestSuiteOptions } from '../_utils/test-suite-options'

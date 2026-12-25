@@ -84,7 +84,7 @@ type GenerateTestClientOptions = {
 }
 
 /**
- * Actually generates a test client with its own query-engine into ./@prisma/client
+ * Actually generates a test client with its own query-engine into ./@prisma-kb/client
  */
 export async function generateTestClient({ projectDir, engineType }: GenerateTestClientOptions = {}): Promise<any> {
   if (!projectDir) {

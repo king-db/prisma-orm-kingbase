@@ -53,7 +53,7 @@ describe('Baselining', () => {
       - Introspecting based on datasource defined in prisma/schema.prisma
       ✔ Introspected 1 model and wrote it into prisma/schema.prisma in XXXms
             
-      Run prisma generate to generate Prisma Client.
+      Run prisma-kb generate to generate Prisma Client.
       "
     `)
     captureStdout.clearCaptureText()
@@ -64,7 +64,7 @@ describe('Baselining', () => {
     await expect(migrateDevCreateOnly).resolves.toMatchInlineSnapshot(`
       "Prisma Migrate created the following migration without applying it 20201231000000_
 
-      You can now edit it and apply it by running prisma migrate dev."
+      You can now edit it and apply it by running prisma-kb migrate dev."
     `)
     expect(captureStdout.getCapturedText().join('')).toMatchInlineSnapshot(`
       "Prisma schema loaded from prisma/schema.prisma

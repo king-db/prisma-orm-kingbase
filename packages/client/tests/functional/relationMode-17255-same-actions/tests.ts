@@ -6,7 +6,7 @@ import testMatrix from './_matrix'
 /* eslint-disablejest/no-identical-title */
 
 // @ts-ignore this is just for type checks
-declare let prisma: import('@prisma/client').PrismaClient
+declare let prisma: import('@prisma-kb/client').PrismaClient
 
 // 1:1 relation
 async function createXItems({ count }) {
@@ -81,6 +81,8 @@ testMatrix.setupTestSuite(
               conditionalError.snapshot({
                 foreignKeys: {
                   [Providers.POSTGRESQL]: 'Foreign key constraint violated: `Main_aliceId_fkey (index)`',
+                  [Providers.KINGBASE_MYSQL]: 'Foreign key constraint violated: `Main_aliceId_fkey (index)`',
+                  [Providers.KINGBASE_ORACLE]: 'Foreign key constraint violated: `Main_aliceId_fkey (index)`',
                   [Providers.COCKROACHDB]: 'Foreign key constraint violated: `Main_aliceId_fkey (index)`',
                   [Providers.MYSQL]: 'Foreign key constraint violated: `aliceId`',
                   [Providers.SQLSERVER]: 'Foreign key constraint violated: `Main_aliceId_fkey (index)`',

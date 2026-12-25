@@ -20,7 +20,7 @@ Apply pending migrations to update the database schema in production/staging
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma migrate deploy [options]
+  ${dim('$')} prisma-kb migrate deploy [options]
 
 ${bold('Options')}
 
@@ -30,10 +30,10 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Deploy your pending migrations to your production/staging database
-  ${dim('$')} prisma migrate deploy
+  ${dim('$')} prisma-kb migrate deploy
 
   Specify a schema
-  ${dim('$')} prisma migrate deploy --schema=./schema.prisma
+  ${dim('$')} prisma-kb migrate deploy --schema=./schema.prisma
 
 `)
 

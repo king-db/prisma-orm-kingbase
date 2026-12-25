@@ -88,7 +88,7 @@ function buildTests() {
             await generateTestClient({ projectDir })
 
             // Run Tests
-            const { PrismaClient } = require(path.join(projectDir, 'node_modules/@prisma/client'))
+            const { PrismaClient } = require(path.join(projectDir, 'node_modules/@prisma-kb/client'))
             const prisma = new PrismaClient()
             const users = await prisma.user.findMany()
             expect(users).toMatchInlineSnapshot(`

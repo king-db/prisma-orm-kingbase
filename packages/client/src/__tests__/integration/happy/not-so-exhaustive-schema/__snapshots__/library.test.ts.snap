@@ -11,7 +11,7 @@ const {
   Public,
   getRuntime,
   skip
-} = require('@prisma/client/runtime/index-browser.js')
+} = require('@prisma-kb/client/runtime/index-browser.js')
 
 
 const Prisma = {}
@@ -386,7 +386,7 @@ exports[`not-so-exhaustive-schema (library): generatedTypeScript 1`] = `
  * Client
 **/
 
-import * as runtime from '@prisma/client/runtime/library.js';
+import * as runtime from '@prisma-kb/client/runtime/library.js';
 import $Types = runtime.Types // general types
 import $Public = runtime.Types.Public
 import $Utils = runtime.Types.Utils

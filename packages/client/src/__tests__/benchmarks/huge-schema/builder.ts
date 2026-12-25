@@ -40,7 +40,7 @@ datasource db {
   
   `
   const ts = `
-import { PrismaClient } from  '@prisma/client'
+import { PrismaClient } from  '@prisma-kb/client'
 const client = new PrismaClient();
 
 async function main(){

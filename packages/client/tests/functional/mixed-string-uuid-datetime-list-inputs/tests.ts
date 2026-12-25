@@ -1,7 +1,7 @@
 import { permutations } from '../../../../../helpers/blaze/permutations'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 
@@ -67,7 +67,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['sqlite', 'mysql', 'sqlserver'],
+      from: ['sqlite', 'mysql', 'sqlserver', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'Scalar lists are not supported in all databases',
     },
   },

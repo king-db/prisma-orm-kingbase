@@ -1,5 +1,5 @@
-import { getCliQueryEngineBinaryType } from '@prisma/engines'
 import { BinaryType, getBinaryEnvVarPath } from '@prisma/fetch-engine'
+import { getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 import * as E from 'fp-ts/Either'
 import { pipe } from 'fp-ts/lib/function'
 import * as O from 'fp-ts/Option'

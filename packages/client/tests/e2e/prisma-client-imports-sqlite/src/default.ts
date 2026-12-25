@@ -1,15 +1,14 @@
-/* eslint-disable import/no-duplicates */
 import { D1Database } from '@cloudflare/workers-types'
 import { PrismaD1 } from '@prisma/adapter-d1'
-import { PrismaClient } from '@prisma/client'
-// @ts-ignore no types available
-import * as G1 from '@prisma/client/generator-build'
-// @ts-ignore no types available
-import * as G2 from '@prisma/client/generator-build/index.js'
-import { PrismaClientKnownRequestError as E1 } from '@prisma/client/runtime/library'
-import { PrismaClientKnownRequestError as E2 } from '@prisma/client/runtime/library.js'
 import { withAccelerate } from '@prisma/extension-accelerate'
 import { readReplicas } from '@prisma/extension-read-replicas'
+import { PrismaClient } from '@prisma-kb/client'
+// @ts-ignore no types available
+import * as G1 from '@prisma-kb/client/generator-build'
+// @ts-ignore no types available
+import * as G2 from '@prisma-kb/client/generator-build/index.js'
+import { PrismaClientKnownRequestError as E1 } from '@prisma-kb/client/runtime/library'
+import { PrismaClientKnownRequestError as E2 } from '@prisma-kb/client/runtime/library.js'
 
 // Setup
 export const errors = [E1, E2]

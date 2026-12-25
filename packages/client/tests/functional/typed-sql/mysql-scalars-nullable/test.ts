@@ -2,9 +2,9 @@ import { expectTypeOf } from 'expect-type'
 
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma/client'
+import type { Prisma as PrismaNamespace, PrismaClient } from './node_modules/@prisma-kb/client'
 // @ts-ignore
-import * as Sql from './node_modules/@prisma/client/sql'
+import * as Sql from './node_modules/@prisma-kb/client/sql'
 
 declare let prisma: PrismaClient
 declare let Prisma: typeof PrismaNamespace
@@ -168,7 +168,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['sqlite', 'postgresql', 'mongodb', 'cockroachdb', 'sqlserver'],
+      from: ['sqlite', 'postgresql', 'mongodb', 'cockroachdb', 'sqlserver', 'kingbase-oracle'],
       reason: 'Focusing on mysql only',
     },
     skipDriverAdapter: {

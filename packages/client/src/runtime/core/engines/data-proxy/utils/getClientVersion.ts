@@ -1,5 +1,5 @@
 import Debug from '@prisma/debug'
-import { dependencies } from '@prisma/engines/package.json'
+import { dependencies } from '@prisma-kb/engines/package.json'
 
 import type { EngineConfig } from '../../common/Engine'
 import { NotImplementedYetError } from '../errors/NotImplementedYetError'
@@ -9,7 +9,7 @@ const semverRegex = /^[1-9][0-9]*\.[0-9]+\.[0-9]+$/
 const debug = Debug('prisma:client:dataproxyEngine')
 
 async function _getClientVersion(host: string, config: EngineConfig) {
-  const engineVersion = dependencies['@prisma/engines-version']
+  const engineVersion = dependencies['@prisma-kb/engines-version']
   const clientVersion = config.clientVersion ?? 'unknown'
 
   // internal override for testing and manual version overrides
@@ -47,16 +47,15 @@ async function _getClientVersion(host: string, config: EngineConfig) {
 
     if (!res.ok) {
       throw new Error(
-        `Failed to fetch stable Prisma version, unpkg.com status ${res.status} ${
-          res.statusText
-          // eslint-disable-next-line @typescript-eslint/await-thenable
-        }, response body: ${(await res.text()) || '<empty body>'}`,
+        `Failed to fetch stable Prisma version, unpkg.com status ${res.status} ${res.statusText}, response body: ${
+          (await res.text()) || '<empty body>'
+        }`,
       )
     }
 
     // we need to await for edge workers
     // because it's using the global "fetch"
-    // eslint-disable-next-line @typescript-eslint/await-thenable
+
     const bodyAsText = await res.text()
     debug('length of body fetched from unpkg.com', bodyAsText.length)
 

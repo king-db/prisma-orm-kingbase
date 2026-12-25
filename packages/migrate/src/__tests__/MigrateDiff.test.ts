@@ -332,7 +332,7 @@ describe('migrate diff', () => {
       `)
     })
 
-    it('should diff --from-empty --to-schema-datamodel=./prisma/schema.prisma --script', async () => {
+    it('should diff --from-empty --to-schema-datamodel=./prisma/schema.prisma-kb --script', async () => {
       ctx.fixture('schema-only-sqlite')
 
       const result = MigrateDiff.new().parse([
@@ -351,7 +351,7 @@ describe('migrate diff', () => {
       `)
     })
 
-    it('should diff --from-schema-datamodel=./prisma/schema.prisma --to-empty', async () => {
+    it('should diff --from-schema-datamodel=./prisma/schema.prisma-kb --to-empty', async () => {
       ctx.fixture('schema-only-sqlite')
 
       const result = MigrateDiff.new().parse(['--from-schema-datamodel=./prisma/schema.prisma', '--to-empty'])
@@ -378,7 +378,7 @@ describe('migrate diff', () => {
       `)
     })
 
-    it('should diff --from-schema-datamodel=./prisma/schema.prisma --to-empty --script', async () => {
+    it('should diff --from-schema-datamodel=./prisma/schema.prisma-kb --to-empty --script', async () => {
       ctx.fixture('schema-only-sqlite')
 
       const result = MigrateDiff.new().parse([
@@ -571,7 +571,7 @@ describe('migrate diff', () => {
       `)
     })
 
-    it('should diff --from-schema-datamodel=./prisma/schema.prisma --to-empty', async () => {
+    it('should diff --from-schema-datamodel=./prisma/schema.prisma-kb --to-empty', async () => {
       ctx.fixture('schema-only-mongodb')
 
       const result = MigrateDiff.new().parse(['--from-schema-datamodel=./prisma/schema.prisma', '--to-empty'])
@@ -632,7 +632,7 @@ describe('migrate diff', () => {
       })
     })
 
-    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma --script', async () => {
+    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma-kb --script', async () => {
       ctx.fixture('schema-only-cockroachdb')
 
       const result = MigrateDiff.new().parse([
@@ -709,7 +709,7 @@ describe('migrate diff', () => {
       })
     })
 
-    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma --script', async () => {
+    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma-kb --script', async () => {
       ctx.fixture('schema-only-postgresql')
 
       const result = MigrateDiff.new().parse([
@@ -804,7 +804,7 @@ describe('migrate diff', () => {
       })
     })
 
-    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma --script', async () => {
+    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma-kb --script', async () => {
       ctx.fixture('schema-only-mysql')
 
       const result = MigrateDiff.new().parse([
@@ -881,7 +881,7 @@ describe('migrate diff', () => {
       })
     })
 
-    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma --script', async () => {
+    it('should diff --from-url=connectionString --to-schema-datamodel=./prisma/schema.prisma-kb --script', async () => {
       ctx.fixture('schema-only-sqlserver')
 
       const result = MigrateDiff.new().parse([

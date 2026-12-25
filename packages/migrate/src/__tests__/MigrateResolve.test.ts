@@ -40,8 +40,8 @@ describe('common', () => {
     const result = MigrateResolve.new().parse([])
     await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
       "--applied or --rolled-back must be part of the command like:
-      prisma migrate resolve --applied 20201231000000_example
-      prisma migrate resolve --rolled-back 20201231000000_example"
+      prisma-kb migrate resolve --applied 20201231000000_example
+      prisma-kb migrate resolve --rolled-back 20201231000000_example"
     `)
   })
   it('should fail if both --applied or --rolled-back', async () => {

@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker'
 
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let prisma: PrismaClient
 
@@ -126,7 +126,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['sqlite', 'mongodb', 'mysql', 'cockroachdb'],
+      from: ['sqlite', 'mongodb', 'mysql', 'cockroachdb', 'kingbase-mysql'],
       reason: 'Multi Schema only working for postgresql and sqlserver',
     },
   },

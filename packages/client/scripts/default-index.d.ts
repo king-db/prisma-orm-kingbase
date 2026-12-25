@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
-import * as runtime from '@prisma/client/runtime/library'
+import * as runtime from '@prisma-kb/client/runtime/library'
 
 /**
  * ##  Prisma Client ʲˢ

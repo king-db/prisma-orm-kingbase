@@ -1,5 +1,5 @@
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { providersSupportingRelationJoins } from '../relation-load-strategy/_common'
 import testMatrix from './_matrix'

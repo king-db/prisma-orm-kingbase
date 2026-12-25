@@ -1,5 +1,4 @@
 import Debug from '@prisma/debug'
-import { getEnginesPath } from '@prisma/engines'
 import { getBinaryTargetForCurrentPlatform, getNodeAPIName } from '@prisma/get-platform'
 import { type GetSchemaResult, getSchemaWithPath, mergeSchemas } from '@prisma/internals'
 import {
@@ -10,6 +9,7 @@ import {
   getDMMF,
   getPackedPackage,
 } from '@prisma/internals'
+import { getEnginesPath } from '@prisma-kb/engines'
 import copy from '@timsuchanek/copy'
 import fs from 'fs'
 import path from 'path'
@@ -65,7 +65,7 @@ export async function generateInFolder({
   const previewFeatures = extractPreviewFeatures(config)
   const clientEngineType = getClientEngineType(config.generators[0])
 
-  const outputDir = path.join(projectDir, 'node_modules/@prisma/client')
+  const outputDir = path.join(projectDir, 'node_modules/@prisma-kb/client')
 
   await del(outputDir)
 
@@ -78,7 +78,7 @@ export async function generateInFolder({
       overwrite: true,
     })
   } else {
-    await getPackedPackage('@prisma/client', outputDir)
+    await getPackedPackage('@prisma-kb/client', outputDir)
   }
 
   const binaryTarget = await getBinaryTargetForCurrentPlatform()

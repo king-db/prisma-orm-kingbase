@@ -1,7 +1,6 @@
 #!/usr/bin/env tsx
 
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines'
 import { arg, handlePanic, HelpError, isCurrentBinInstalledGlobally, isError, isRustPanic } from '@prisma/internals'
 import {
   DbCommand,
@@ -19,6 +18,7 @@ import {
   MigrateResolve,
   MigrateStatus,
 } from '@prisma/migrate'
+import { enginesVersion } from '@prisma-kb/engines'
 import { bold, red } from 'kleur/colors'
 import path from 'path'
 
@@ -46,7 +46,6 @@ import { Version } from './Version'
 
 const debug = Debug('prisma:cli:bin')
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-unsafe-assignment
 const packageJson = require('../package.json')
 
 const commandArray = process.argv.slice(2)
@@ -250,7 +249,7 @@ function handleIndividualError(error: Error): void {
 /**
  * Annotations for `pkg` so it bundles things correctly with yarn's hoisting
  * `node_modules/prisma/build/index.js` needs to get to:
- * `node_modules/@prisma/engines`
+ * `node_modules/@prisma-kb/engines`
  */
 
 // macOS

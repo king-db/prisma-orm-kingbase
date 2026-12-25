@@ -1,4 +1,3 @@
-import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma/engines'
 import { getBinaryTargetForCurrentPlatform } from '@prisma/get-platform'
 import type { Command } from '@prisma/internals'
 import {
@@ -15,6 +14,7 @@ import {
   loadEnvFile,
   wasm,
 } from '@prisma/internals'
+import { enginesVersion, getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 import { bold, dim, red } from 'kleur/colors'
 import os from 'os'
 import { match, P } from 'ts-pattern'
@@ -36,8 +36,8 @@ export class Version implements Command {
 
   ${bold('Usage')}
 
-    ${dim('$')} prisma -v [options]
-    ${dim('$')} prisma version [options]
+    ${dim('$')} prisma-kb -v [options]
+    ${dim('$')} prisma-kb version [options]
 
   ${bold('Options')}
 
@@ -91,14 +91,14 @@ export class Version implements Command {
 
     const rows = [
       [packageJson.name, packageJson.version],
-      ['@prisma/client', prismaClientVersion ?? 'Not found'],
+      ['@prisma-kb/client', prismaClientVersion ?? 'Not found'],
       ['Computed binaryTarget', binaryTarget],
       ['Operating System', os.platform()],
       ['Architecture', os.arch()],
       ['Node.js', process.version],
 
       ...enginesRows,
-      ['Schema Wasm', `@prisma/prisma-schema-wasm ${wasm.prismaSchemaWasmVersion}`],
+      ['Schema Wasm', `@prisma-kb/prisma-schema-wasm ${wasm.prismaSchemaWasmVersion}`],
 
       ['Default Engines Hash', enginesVersion],
       ['Studio', packageJson.devDependencies['@prisma/studio-server']],

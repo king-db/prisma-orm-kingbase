@@ -1,6 +1,6 @@
-import { ensureBinariesExist } from '@prisma/engines'
 import type { Command, Commands } from '@prisma/internals'
 import { arg, drawBox, format, HelpError, isError, link, logger, unknownCommand } from '@prisma/internals'
+import { ensureBinariesExist } from '@prisma-kb/engines'
 import { bold, dim, green, red, underline } from 'kleur/colors'
 
 import { Version } from './Version'
@@ -45,14 +45,16 @@ export class CLI implements Command {
     const cmdName = args._[0]
     // Throw if "lift"
     if (cmdName === 'lift') {
-      throw new Error(`${red('prisma lift')} has been renamed to ${green('prisma migrate')}`)
+      throw new Error(`${red('prisma-kb lift')} has been renamed to ${green('prisma-kb migrate')}`)
     }
     // warn if "introspect"
     else if (cmdName === 'introspect') {
       logger.warn('')
       logger.warn(
         `${bold(
-          `The ${underline('prisma introspect')} command is deprecated. Please use ${green('prisma db pull')} instead.`,
+          `The ${underline('prisma-kb introspect')} command is deprecated. Please use ${green(
+            'prisma-kb db pull',
+          )} instead.`,
         )}`,
       )
       logger.warn('')
@@ -107,7 +109,7 @@ Learn more at ${link('https://pris.ly/cli/pdp')}`
 
     ${bold('Usage')}
 
-      ${dim('$')} prisma [command]
+      ${dim('$')} prisma-kb [command]
 
     ${bold('Commands')}
 
@@ -131,33 +133,33 @@ ${this.boxedTryPdpMessage}
     ${bold('Examples')}
 
       Set up a new Prisma project
-      ${dim('$')} prisma init
+      ${dim('$')} prisma-kb init
 
       Generate artifacts (e.g. Prisma Client)
-      ${dim('$')} prisma generate
+      ${dim('$')} prisma-kb generate
 
       Browse your data
-      ${dim('$')} prisma studio
+      ${dim('$')} prisma-kb studio
 
       Create migrations from your Prisma schema, apply them to the database, generate artifacts (e.g. Prisma Client)
-      ${dim('$')} prisma migrate dev
+      ${dim('$')} prisma-kb migrate dev
 
       Pull the schema from an existing database, updating the Prisma schema
-      ${dim('$')} prisma db pull
+      ${dim('$')} prisma-kb db pull
 
       Push the Prisma schema state to the database
-      ${dim('$')} prisma db push
+      ${dim('$')} prisma-kb db push
 
       Validate your Prisma schema
-      ${dim('$')} prisma validate
+      ${dim('$')} prisma-kb validate
 
       Format your Prisma schema
-      ${dim('$')} prisma format
+      ${dim('$')} prisma-kb format
 
       Display Prisma version info
-      ${dim('$')} prisma version
+      ${dim('$')} prisma-kb version
 
       Display Prisma debug info
-      ${dim('$')} prisma debug
+      ${dim('$')} prisma-kb debug
   `)
 }

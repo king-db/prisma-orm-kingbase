@@ -28,7 +28,7 @@ testIf(!process.env.PRISMA_QUERY_ENGINE_LIBRARY && !process.env.PRISMA_QUERY_ENG
     fs.copyFileSync(defaultBinaryPath, customBinaryPath)
     fs.unlinkSync(defaultBinaryPath)
 
-    const { PrismaClient } = require('./node_modules/@prisma/client')
+    const { PrismaClient } = require('./node_modules/@prisma-kb/client')
 
     const prisma = new PrismaClient({
       __internal: {

@@ -11,7 +11,7 @@ export function dmmfToTypes(dmmf: DMMF.Document) {
     datasources: [],
     clientVersion: '',
     engineVersion: '',
-    runtimeBase: '@prisma/client',
+    runtimeBase: '@prisma-kb/client',
     runtimeNameJs: 'library',
     runtimeNameTs: 'library',
     schemaPath: '',

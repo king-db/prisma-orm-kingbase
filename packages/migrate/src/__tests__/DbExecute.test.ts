@@ -29,7 +29,7 @@ describe('db execute', () => {
       const result = DbExecute.new().parse([])
       await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
         "Either --stdin or --file must be provided.
-        See \`prisma db execute -h\`"
+        See \`prisma-kb db execute -h\`"
       `)
     })
 
@@ -39,7 +39,7 @@ describe('db execute', () => {
       const result = DbExecute.new().parse(['--file=1', '--stdin'])
       await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
         "--stdin and --file cannot be used at the same time. Only 1 must be provided. 
-        See \`prisma db execute -h\`"
+        See \`prisma-kb db execute -h\`"
       `)
     })
 
@@ -49,7 +49,7 @@ describe('db execute', () => {
       const result = DbExecute.new().parse(['--file=1'])
       await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
         "Either --url or --schema must be provided.
-        See \`prisma db execute -h\`"
+        See \`prisma-kb db execute -h\`"
       `)
     })
 
@@ -59,7 +59,7 @@ describe('db execute', () => {
       const result = DbExecute.new().parse(['--stdin', '--schema=1', '--url=1'])
       await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
         "--url and --schema cannot be used at the same time. Only 1 must be provided.
-        See \`prisma db execute -h\`"
+        See \`prisma-kb db execute -h\`"
       `)
     })
 

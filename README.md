@@ -1,14 +1,14 @@
 ![Prisma](https://i.imgur.com/h6UIYTu.png)
 
 <div align="center">
-  <h1>Prisma</h1>
-  <a href="https://www.npmjs.com/package/prisma"><img src="https://img.shields.io/npm/v/prisma.svg?style=flat" /></a>
-  <a href="https://github.com/prisma/prisma/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" /></a>
-  <a href="https://github.com/prisma/prisma/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202-blue" /></a>
+  <h1>Prisma 5 KingbaseES</h1>
+  <a href="https://www.npmjs.com/package/prisma-kb"><img src="https://img.shields.io/npm/v/prisma-kb/legacy5.svg?style=flat" /></a>
+  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202-blue" /></a>
   <a href="https://pris.ly/discord"><img alt="Discord" src="https://img.shields.io/discord/937751382725886062?label=Discord"></a>
   <br />
   <br />
-  <a href="https://www.prisma.io/docs/getting-started/quickstart">Quickstart</a>
+  <a href="#快速上手kes-mysql-兼容模式">快速上手</a>
   <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
   <a href="https://www.prisma.io/">Website</a>
   <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
@@ -24,6 +24,201 @@
   <br />
   <hr />
 </div>
+
+## KingbaseES（KB）适配
+
+本仓库基于 Prisma ORM 5.22.0，接入金仓 KingbaseES MySQL、Oracle 两种兼容模式。应用使用 `prisma-kb` CLI 和 `@prisma-kb/client`；下方保留的上游文档使用官方包名。
+
+| 数据库模式      | Prisma provider   | 已验证环境      |
+| --------------- | ----------------- | --------------- |
+| MySQL 兼容模式  | `kingbase-mysql`  | R3 V009R003C018 |
+| Oracle 兼容模式 | `kingbase-oracle` | R2 V009R002C016 |
+
+V5 通过原生 Rust Query Engine 执行查询，默认加载 Node-API 查询引擎库；迁移和表结构反查使用原生 Schema Engine。连接 URL 写在 `schema.prisma` 的 datasource 中，生成器使用 `prisma-client-js`，应用通过 `new PrismaClient()` 连接，无需 V7 的 JavaScript 驱动适配器。
+
+### 快速上手（KES MySQL 兼容模式）
+
+准备好 Node.js、可访问的 KES 实例、一个空演示数据库及连接账号。发行包声明 Node.js 最低版本为 16.13；示例和源码维护建议使用 Node.js 20 或 22。
+
+#### 1. 创建项目并安装依赖
+
+```sh
+mkdir hello-prisma5-kes
+cd hello-prisma5-kes
+npm init -y
+npm install @prisma-kb/client@legacy5
+npm install --save-dev prisma-kb@legacy5 typescript tsx @types/node
+```
+
+`legacy5` 为 V5 发行标签。`prisma-kb` 的 `latest` 当前用于 V7，安装 V5 时须指定 `legacy5`，或给 CLI、Client 指定相同的 V5 发行版本。原生引擎包由 CLI 依赖安装，无需应用单独安装。安装和生成客户端需要访问 npm 及当前平台的引擎下载镜像。
+
+#### 2. 初始化并配置连接
+
+```sh
+npx prisma-kb init --datasource-provider kingbase-mysql
+```
+
+`--datasource-provider` 本次适配新增 `kingbase-mysql`、`kingbase-oracle` 两个取值。初始化生成 `prisma/schema.prisma` 和 `.env`。编辑 `.env`：
+
+```dotenv
+DATABASE_URL="kingbase-mysql://USER:PASSWORD@HOST:PORT/kes_demo?schema=public"
+```
+
+将占位内容替换为实际账号、密码、地址、端口和数据库名。验证环境的 MySQL、Oracle 实例端口分别为 `54326`、`54327`；初始化给出的端口是示例值，需要按实际环境调整。账号、密码中的 `@`、`#`、`%` 等特殊字符需做 URL 编码，`.env` 不提交到 Git。
+
+#### 3. 定义模型
+
+将 `prisma/schema.prisma` 替换为以下内容：
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "kingbase-mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
+  posts Post[]
+}
+
+model Post {
+  id        Int     @id @default(autoincrement())
+  title     String
+  content   String? @db.Text
+  published Boolean @default(false)
+  author    User    @relation(fields: [authorId], references: [id])
+  authorId  Int
+}
+```
+
+#### 4. 迁移并生成客户端
+
+```sh
+npx prisma-kb migrate dev --name init
+npx prisma-kb generate
+```
+
+`migrate dev` 用于开发环境，会创建迁移文件并使用影子库检查迁移。账号需有相应的建库、建表权限；没有建库权限时，可由管理员准备独立影子库，并在 datasource 中配置 `shadowDatabaseUrl = env("SHADOW_DATABASE_URL")`。
+
+重新演示时应使用空数据库，或保留与数据库中 `_prisma_migrations` 一致的本地迁移文件。只删除业务表不会清除迁移历史。
+
+#### 5. 新增并查询用户与文章
+
+在项目根目录创建 `script.ts`：
+
+```ts
+import { PrismaClient } from '@prisma-kb/client'
+
+const prisma = new PrismaClient()
+
+async function main() {
+  // 创建用户，同时创建一篇与该用户关联的文章。
+  const user = await prisma.user.create({
+    data: {
+      name: 'Alice',
+      email: 'alice@prisma.io',
+      posts: {
+        create: {
+          title: 'Hello World',
+          content: 'This is my first post!',
+          published: true,
+        },
+      },
+    },
+    // 将关联文章一并返回，展示新增结果。
+    include: { posts: true },
+  })
+  console.log('Created user:', user)
+
+  // 查询用户及其关联文章。
+  const users = await prisma.user.findMany({ include: { posts: true } })
+  console.log('All users:', JSON.stringify(users, null, 2))
+}
+
+main()
+  .catch((error) => {
+    console.error(error)
+    process.exitCode = 1
+  })
+  .finally(async () => {
+    await prisma.$disconnect()
+  })
+```
+
+执行 `npx tsx script.ts`，终端会输出 `Created user` 和 `All users`，其中包含 Alice、文章标题及 `authorId`。示例邮箱有唯一约束，再次执行前需更换邮箱或清理本次演示数据。
+
+### Oracle 兼容模式
+
+建议使用独立项目和空演示数据库，执行：
+
+```sh
+npx prisma-kb init --datasource-provider kingbase-oracle
+```
+
+连接改为 `kingbase-oracle://USER:PASSWORD@HOST:PORT/kes_demo?schema=public`。模型 provider 改为 `kingbase-oracle`，并将 `content String? @db.Text` 改为 `content String?`；Oracle 模式不支持 `@db.Text`。其他迁移、生成及 Client 使用步骤相同。
+
+Prisma Studio 和 KES JavaScript driver adapter 不属于本次 V5 原生引擎适配的验证范围。
+
+### 源码构建
+
+```sh
+git clone --branch 5.22.0_kingbase https://github.com/king-db/prisma-orm-kingbase.git
+cd prisma-orm-kingbase
+pnpm install
+pnpm build
+```
+
+源码使用 pnpm 8（`>=8.6.7 <9`），建议 Node.js 20 或 22。Schema Wasm 使用明确的 npm 构建依赖，不依赖维护者本机的引擎 `target` 目录。工作区中的 `0.0.0` 是开发版本，应用应安装正式发布的 V5 版本。
+
+### KES 功能回归
+
+完成源码安装和构建后，在根目录 `.db.env` 中填写专用测试连接。保留 `schema=PRISMA_DB_NAME`，测试框架会替换各组用例的 schema；测试账号需有创建和清理测试对象的权限。
+
+```dotenv
+TEST_FUNCTIONAL_KINGBASE_MYSQL_URI="kingbase-mysql://USER:PASSWORD@HOST:PORT/TEST_DATABASE?schema=PRISMA_DB_NAME"
+TEST_FUNCTIONAL_KINGBASE_ORACLE_URI="kingbase-oracle://USER:PASSWORD@HOST:PORT/TEST_DATABASE?schema=PRISMA_DB_NAME"
+```
+
+在仓库根目录分别执行：
+
+```sh
+# KES MySQL 兼容模式
+pnpm --filter @prisma-kb/client test:functional:code --provider kingbase-mysql
+
+# KES Oracle 兼容模式
+pnpm --filter @prisma-kb/client test:functional:code --provider kingbase-oracle
+```
+
+V5 用 `--provider` 选择原生引擎测试矩阵，没有 V7 的 `js_kb_mysql`、`js_kb_oracle` 参数。这些命令运行已接入对应 provider 的常规功能测试，不含 TypeScript 类型检查；独立的 `relationMode` 关联矩阵需另外执行。终端显示实际通过、失败和跳过数量。
+
+### 打包和发布维护
+
+V5 保留分包结构，CLI 和 Client 分别为 `prisma-kb`、`@prisma-kb/client`，配套原生引擎包为 `@prisma-kb/engines`、`@prisma-kb/engines-version`。维护时为这些包准备一致的发行版本，并使用 `legacy5` 标签，与 V7 的 `latest` 分开。
+
+配套源码构建和引擎打包说明见 [V5 金仓引擎仓库](https://github.com/king-db/prisma-engines-kingbase/tree/5.22.0_kingbase)。更新顺序为：
+
+1. 提交引擎源码，从该提交构建所需平台的 Schema Engine、Query Engine 和 Node-API 查询引擎库，上传引擎镜像并验证下载与校验文件。
+2. 若 Schema Wasm 有变化，构建并发布新的 `@prisma-kb/prisma-schema-wasm`，更新框架的两处构建依赖和 lockfile。
+3. 更新 `packages/engines-version/package.json` 中的 `prisma.enginesVersion`，与已上传原生引擎的提交保持一致，再构建和回归验证框架。
+4. 准备发行包时，为 KES 包填写发行版本，将内部 `workspace:*` 依赖解析为对应发行版本；仍依赖官方 npm 的模块保留匹配的 Prisma 5 版本。工作区 `0.0.0` 不作为正式发行版本。
+5. 在独立项目安装待发布的本地压缩包，验证 CLI、客户端生成和实际查询，再按依赖顺序发布版本包、引擎包、Client 和 CLI，标签使用 `legacy5`。
+
+根目录的 `publish-all`、`publish-all-dryrun` 仍是上游多包发布脚本入口，依赖原有 CI 环境和发行版本准备流程；当前 V5 未接入 V7 的单包发布流程。源码修改和 PR 合并不会自动更新已安装的 npm 包及配套原生引擎。
+
+---
+
+## 上游 Prisma 参考文档
+
+下方保留上游介绍和示例，其中使用官方包名和命令。KES 项目请按上方流程操作。
+
+<details>
+<summary>展开原版 Prisma 文档</summary>
 
 ## What is Prisma?
 
@@ -270,3 +465,5 @@ Refer to our [contribution guidelines](https://github.com/prisma/prisma/blob/mai
   [![Prisma Tests Status](https://github.com/prisma/prisma/workflows/CI/badge.svg)](https://github.com/prisma/prisma/actions/workflows/test.yml?query=branch%3Amain)
 - Ecosystem Tests Status:  
   [![Ecosystem Tests Status](https://github.com/prisma/ecosystem-tests/workflows/test/badge.svg)](https://github.com/prisma/ecosystem-tests/actions/workflows/test.yaml?query=branch%3Adev)
+
+</details>

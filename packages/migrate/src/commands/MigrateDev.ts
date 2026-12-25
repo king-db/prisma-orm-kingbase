@@ -44,7 +44,7 @@ ${
  
 ${bold('Usage')}
 
-  ${dim('$')} prisma migrate dev [options]
+  ${dim('$')} prisma-kb migrate dev [options]
 
 ${bold('Options')}
 
@@ -59,13 +59,13 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Create a migration from changes in Prisma schema, apply it to the database, trigger generators (e.g. Prisma Client)
-  ${dim('$')} prisma migrate dev
+  ${dim('$')} prisma-kb migrate dev
 
   Specify a schema
-  ${dim('$')} prisma migrate dev --schema=./schema.prisma
+  ${dim('$')} prisma-kb migrate dev --schema=./schema.prisma
 
   Create a migration without applying it
-  ${dim('$')} prisma migrate dev --create-only
+  ${dim('$')} prisma-kb migrate dev --create-only
   `)
 
   public async parse(argv: string[]): Promise<string | Error> {
@@ -263,7 +263,7 @@ ${bold('Examples')}
 
         return `Prisma Migrate created the following migration without applying it ${printMigrationId(
           createMigrationResult.generatedMigrationName!,
-        )}\n\nYou can now edit it and apply it by running ${green(getCommandWithExecutor('prisma migrate dev'))}.`
+        )}\n\nYou can now edit it and apply it by running ${green(getCommandWithExecutor('prisma-kb migrate dev'))}.`
       }
 
       const { appliedMigrationNames } = await migrate.applyMigrations()

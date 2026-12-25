@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker'
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { LogEvent } from '../../../src/runtime/getPrismaClient'
 import { NewPrismaClient } from '../_utils/types'

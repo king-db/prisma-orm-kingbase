@@ -40,7 +40,7 @@ export class Login implements Command {
 
     const credentials = await credentialsFile.load()
     if (isError(credentials)) throw credentials
-    if (credentials) return `Already authenticated. Run ${green(getCommandWithExecutor('prisma platform auth show --early-access'),)} to see the current user.` // prettier-ignore
+    if (credentials) return `Already authenticated. Run ${green(getCommandWithExecutor('prisma-kb platform auth show --early-access'),)} to see the current user.` // prettier-ignore
 
     console.info('Authenticating to Prisma Platform CLI via browser.\n')
 

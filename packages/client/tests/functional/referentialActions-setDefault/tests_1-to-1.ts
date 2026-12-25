@@ -5,7 +5,7 @@ import testMatrix from './_matrix'
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 // @ts-ignore this is just for type checks
-declare let prisma: import('@prisma/client').PrismaClient
+declare let prisma: import('@prisma-kb/client').PrismaClient
 
 // @ts-ignore
 const describeIf = (condition: boolean) => (condition ? describe : describe.skip)
@@ -149,6 +149,8 @@ testMatrix.setupTestSuite(
             conditionalError.snapshot({
               foreignKeys: {
                 [Providers.POSTGRESQL]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
+                [Providers.KINGBASE_MYSQL]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
+                [Providers.KINGBASE_ORACLE]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
                 [Providers.COCKROACHDB]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
                 [Providers.MYSQL]: 'Foreign key constraint violated: `userId`',
                 [Providers.SQLSERVER]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
@@ -225,6 +227,8 @@ testMatrix.setupTestSuite(
             conditionalError.snapshot({
               foreignKeys: {
                 [Providers.POSTGRESQL]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
+                [Providers.KINGBASE_MYSQL]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
+                [Providers.KINGBASE_ORACLE]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
                 [Providers.COCKROACHDB]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',
                 [Providers.MYSQL]: 'Foreign key constraint violated: `userId`',
                 [Providers.SQLSERVER]: 'Foreign key constraint violated: `ProfileOneToOne_userId_fkey (index)`',

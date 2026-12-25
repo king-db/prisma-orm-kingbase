@@ -15,7 +15,7 @@ testIf(process.platform !== 'win32')('chmod', async () => {
     const binaryPath = path.join(__dirname, 'node_modules/.prisma/client', `query-engine-${binaryTarget}`)
     fs.chmodSync(binaryPath, '644')
   }
-  const { PrismaClient } = require('./node_modules/@prisma/client')
+  const { PrismaClient } = require('./node_modules/@prisma-kb/client')
 
   const prisma = new PrismaClient({
     log: [

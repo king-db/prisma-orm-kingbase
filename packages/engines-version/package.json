@@ -1,0 +1,20 @@
+{
+  "name": "@prisma-kb/engines-version",
+  "version": "0.0.0",
+  "description": "Engine revision metadata for the Prisma v5 Kingbase distribution",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "Apache-2.0",
+  "prisma": {
+    "enginesVersion": "f8ca3ab045f493a5dcacd3f8617e437341e2c8e8"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
+    "directory": "packages/engines-version"
+  }
+}

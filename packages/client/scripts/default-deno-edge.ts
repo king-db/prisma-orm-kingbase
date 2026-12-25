@@ -1,7 +1,7 @@
 class PrismaClient {
   constructor() {
     throw new Error(
-      '@prisma/client/deno/edge did not initialize yet. Please run "prisma generate" and try to import it again.',
+      '@prisma-kb/client/deno/edge did not initialize yet. Please run "prisma-kb generate" and try to import it again.',
     )
   }
 }

@@ -1,6 +1,6 @@
-import { getCliQueryEngineBinaryType } from '@prisma/engines'
 import { BinaryType } from '@prisma/fetch-engine'
 import { assertNodeAPISupported, getPlatformInfo } from '@prisma/get-platform'
+import { getCliQueryEngineBinaryType } from '@prisma-kb/engines'
 import execa from 'execa'
 import * as TE from 'fp-ts/TaskEither'
 

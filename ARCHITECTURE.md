@@ -35,12 +35,12 @@ Note: the datamodel is contained in the Prisma schema file, along the datasource
 <!-- TODO -->
 
 Oftentimes, the Rust team did a change in DMMF, which you now need to integrate. How to do that?  
-The first step is to identify, which new `@prisma/engines` version you want to use.  
-Either have a look in the **Versions** tab in https://www.npmjs.com/package/@prisma/engines or check out `npm info @prisma/engines` in your terminal.  
-Let's say you determined, that you want to upgrade to `2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2`. To upgrade your local workspace, run this command to upgrade both `@prisma/engines` and `@prisma/engines-version`:
+The first step is to identify, which new `@prisma-kb/engines` version you want to use.
+Either have a look in the **Versions** tab in https://www.npmjs.com/package/@prisma-kb/engines or check out `npm info @prisma-kb/engines` in your terminal.
+Let's say you determined, that you want to upgrade to `2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2`. To upgrade your local workspace, run this command to upgrade both `@prisma-kb/engines` and `@prisma-kb/engines-version`:
 
 ```bash
-pnpm update -r @prisma/engines@2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2 @prisma/engines-version@2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2
+pnpm update -r @prisma-kb/engines@2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2 @prisma-kb/engines-version@2.20.0-14.f461292a2242db52d9f4c87995f0237aacd300d2
 ```
 
 In the `./packages/client` dir, now open [sandbox/dmmf.ts](./packages/client/sandbox/dmmf.ts) in your VSCode editor.

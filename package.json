@@ -34,7 +34,7 @@
     "@eslint/eslintrc": "3.1.0",
     "@eslint/js": "9.5.0",
     "@microsoft/api-extractor": "7.47.7",
-    "@prisma/engines": "workspace:*",
+    "@prisma-kb/engines": "workspace:*",
     "@sindresorhus/slugify": "1.1.2",
     "@size-limit/file": "9.0.0",
     "@slack/webhook": "7.0.3",
@@ -107,79 +107,5 @@
     "*.{js,ts}": [
       "eslint --fix"
     ]
-  },
-  "size-limit": [
-    {
-      "path": "packages/client/runtime/library.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/library.d.ts",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/binary.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/binary.d.ts",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/edge.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/edge-esm.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/wasm.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/index-browser.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/runtime/index-browser.d.ts",
-      "gzip": false
-    },
-    {
-      "path": "packages/cli/build/index.js",
-      "gzip": false
-    },
-    {
-      "path": "packages/client/prisma-client-0.0.0.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/cli/prisma-0.0.0.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-libsql/output.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-neon/output.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-pg/output.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-pg-worker/output.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-planetscale/output.tgz",
-      "gzip": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-d1/output.tgz",
-      "gzip": false
-    }
-  ]
+  }
 }

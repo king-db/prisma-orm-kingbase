@@ -10,7 +10,7 @@ test('ignore comments', () => {
 
   generator client {
     provider  = "prisma-client-js"
-    output    = "@prisma/client"
+    output    = "@prisma-kb/client"
     transpile = false
   }
 
@@ -75,7 +75,7 @@ test('basic happy path', () => {
 
   generator client {
     provider  = "prisma-client-js"
-    output    = "@prisma/client"
+    output    = "@prisma-kb/client"
     transpile = false
   }
 

@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma-kb/client'
 
 async function main() {
   const prisma = new PrismaClient()

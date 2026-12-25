@@ -24,7 +24,7 @@ The following views were ignored as they do not have a valid unique identifier o
   - "simpleuser"
   - "workers"
 
-Run prisma generate to generate Prisma Client.
+Run prisma-kb generate to generate Prisma Client.
 "
 `;
 
@@ -52,7 +52,7 @@ The following views were ignored as they do not have a valid unique identifier o
   - "simpleuser"
   - "workers"
 
-Run prisma generate to generate Prisma Client.
+Run prisma-kb generate to generate Prisma Client.
 "
 `;
 
@@ -80,7 +80,7 @@ The following views were ignored as they do not have a valid unique identifier o
   - "simpleuser"
   - "workers"
 
-Run prisma generate to generate Prisma Client.
+Run prisma-kb generate to generate Prisma Client.
 "
 `;
 
@@ -108,6 +108,6 @@ The following views were ignored as they do not have a valid unique identifier o
   - "simpleuser"
   - "workers"
 
-Run prisma generate to generate Prisma Client.
+Run prisma-kb generate to generate Prisma Client.
 "
 `;

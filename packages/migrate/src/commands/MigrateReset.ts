@@ -30,7 +30,7 @@ Reset your database and apply all migrations, all data will be lost
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma migrate reset [options]
+  ${dim('$')} prisma-kb migrate reset [options]
 
 ${bold('Options')}
 
@@ -43,13 +43,13 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Reset your database and apply all migrations, all data will be lost
-  ${dim('$')} prisma migrate reset
+  ${dim('$')} prisma-kb migrate reset
 
   Specify a schema
-  ${dim('$')} prisma migrate reset --schema=./schema.prisma 
+  ${dim('$')} prisma-kb migrate reset --schema=./schema.prisma
 
   Use --force to skip the confirmation prompt
-  ${dim('$')} prisma migrate reset --force
+  ${dim('$')} prisma-kb migrate reset --force
   `)
 
   public async parse(argv: string[]): Promise<string | Error> {

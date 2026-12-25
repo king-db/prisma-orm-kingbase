@@ -52,7 +52,7 @@ Update your Prisma Client instance to use the PlanetsScale serverless driver:
 // Import needed packages
 import { Client } from '@planetscale/database'
 import { PrismaPlanetScale } from '@prisma/adapter-planetscale'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 import { fetch as undiciFetch } from 'undici'
 
 // Setup

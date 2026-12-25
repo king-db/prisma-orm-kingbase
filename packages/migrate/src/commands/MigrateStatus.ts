@@ -30,7 +30,7 @@ Check the status of your database migrations
 
   ${bold('Usage')}
 
-    ${dim('$')} prisma migrate status [options]
+    ${dim('$')} prisma-kb migrate status [options]
     
   ${bold('Options')}
 
@@ -40,10 +40,10 @@ Check the status of your database migrations
   ${bold('Examples')}
 
   Check the status of your database migrations
-  ${dim('$')} prisma migrate status
+  ${dim('$')} prisma-kb migrate status
 
   Specify a schema
-  ${dim('$')} prisma migrate status --schema=./schema.prisma
+  ${dim('$')} prisma-kb migrate status --schema=./schema.prisma
 `)
 
   public async parse(argv: string[]): Promise<string | Error> {
@@ -119,8 +119,8 @@ Check the status of your database migrations
         `Following migration${unappliedMigrations.length > 1 ? 's' : ''} have not yet been applied:
 ${unappliedMigrations.join('\n')}
 
-To apply migrations in development run ${bold(green(getCommandWithExecutor(`prisma migrate dev`)))}.
-To apply migrations in production run ${bold(green(getCommandWithExecutor(`prisma migrate deploy`)))}.\n`,
+To apply migrations in development run ${bold(green(getCommandWithExecutor(`prisma-kb migrate dev`)))}.
+To apply migrations in production run ${bold(green(getCommandWithExecutor(`prisma-kb migrate deploy`)))}.\n`,
       )
       // Exit 1 to signal that the status is not in sync
       process.exit(1)
@@ -162,7 +162,7 @@ ${link('https://pris.ly/d/migrate-baseline')}`)
         console.error(`The current database is not managed by Prisma Migrate.
 
 If you want to keep the current database structure and data and create new migrations, baseline this database with the migration "${migrationId}":
-${bold(green(getCommandWithExecutor(`prisma migrate resolve --applied "${migrationId}"`)))}
+${bold(green(getCommandWithExecutor(`prisma-kb migrate resolve --applied "${migrationId}"`)))}
 
 Read more about how to baseline an existing production database:
 https://pris.ly/d/migrate-baseline`)
@@ -181,17 +181,17 @@ https://pris.ly/d/migrate-baseline`)
 ${failedMigrations.join('\n')}
 
 During development if the failed migration(s) have not been deployed to a production database you can then fix the migration(s) and run ${bold(
-          green(getCommandWithExecutor(`prisma migrate dev`)),
+          green(getCommandWithExecutor(`prisma-kb migrate dev`)),
         )}.\n`,
       )
 
       console.error(`The failed migration(s) can be marked as rolled back or applied:
       
 - If you rolled back the migration(s) manually:
-${bold(green(getCommandWithExecutor(`prisma migrate resolve --rolled-back "${failedMigrations[0]}"`)))}
+${bold(green(getCommandWithExecutor(`prisma-kb migrate resolve --rolled-back "${failedMigrations[0]}"`)))}
 
 - If you fixed the database manually (hotfix):
-${bold(green(getCommandWithExecutor(`prisma migrate resolve --applied "${failedMigrations[0]}"`)))}
+${bold(green(getCommandWithExecutor(`prisma-kb migrate resolve --applied "${failedMigrations[0]}"`)))}
 
 Read more about how to resolve migration issues in a production database:
 ${link('https://pris.ly/d/migrate-resolve')}`)

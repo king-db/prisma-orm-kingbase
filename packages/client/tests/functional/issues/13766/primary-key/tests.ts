@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker'
 // @ts-ignore
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma-kb/client'
 
 import { Providers } from '../../../_utils/providers'
 import testMatrix from './_matrix'

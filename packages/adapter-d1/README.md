@@ -27,7 +27,7 @@ datasource db {
 Install Prisma CLI, Prisma Client, the Prisma adapter for Cloudflare D1, the TypeScript types for Cloudflare Workers, and Wrangler CLI packages:
 
 ```sh
-npm install @prisma/client
+npm install @prisma-kb/client
 npm install @prisma/adapter-d1
 npm install --save-dev prisma
 npm install --save-dev @cloudflare/workers-types
@@ -44,7 +44,7 @@ Update your Prisma Client instance to use `PrismaD1`:
 
 ```ts
 // Import needed packages
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma-kb/client'
 import { PrismaD1 } from '@prisma/adapter-d1'
 
 export interface Env {
@@ -73,7 +73,7 @@ export default {
 <!-- prettier-ignore -->
   ```js
   // Import needed packages
-  import { PrismaClient } from '@prisma/client'
+  import { PrismaClient } from '@prisma-kb/client'
   import { PrismaD1 } from '@prisma/adapter-d1'
 
   export default {

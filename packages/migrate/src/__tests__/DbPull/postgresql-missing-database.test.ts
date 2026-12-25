@@ -1,5 +1,4 @@
 // describeIf is making eslint unhappy about the test names
-/* eslint-disable jest/no-identical-title */
 
 import { jestConsoleContext, jestContext } from '@prisma/get-platform'
 
@@ -43,14 +42,14 @@ describe('postgresql - missing database', () => {
       "
       P1003 The introspected database does not exist:
 
-      prisma db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma generate command.
+      prisma-kb db pull could not create any models in your schema.prisma file and you will not be able to generate Prisma Client with the prisma-kb generate command.
 
       To fix this, you have two options:
 
       - manually create a database.
       - make sure the database connection URL inside the datasource block in schema.prisma points to an existing database.
 
-      Then you can run prisma db pull again. 
+      Then you can run prisma-kb db pull again.
       "
     `)
 

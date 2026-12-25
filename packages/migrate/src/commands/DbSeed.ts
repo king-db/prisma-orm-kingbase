@@ -14,7 +14,7 @@ ${process.platform === 'win32' ? '' : '🙌  '}Seed your database
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma db seed [options]
+  ${dim('$')} prisma-kb db seed [options]
 
 ${bold('Options')}
 
@@ -23,7 +23,7 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Passing extra arguments to the seed command
-    ${dim('$')} prisma db seed -- --arg1 value1 --arg2 value2
+    ${dim('$')} prisma-kb db seed -- --arg1 value1 --arg2 value2
 `)
 
   public async parse(argv: string[]): Promise<string | Error> {
@@ -42,7 +42,7 @@ ${bold('Examples')}
       if (args instanceof ArgError && args.code === 'ARG_UNKNOWN_OPTION') {
         throw new Error(`${args.message}
 Did you mean to pass these as arguments to your seed script? If so, add a -- separator before them:
-${dim('$')} prisma db seed -- --arg1 value1 --arg2 value2`)
+${dim('$')} prisma-kb db seed -- --arg1 value1 --arg2 value2`)
       }
       return this.help(args.message)
     }

@@ -1,7 +1,7 @@
 import { NewPrismaClient } from '../_utils/types'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type { PrismaClient } from './node_modules/@prisma/client'
+import type { PrismaClient } from './node_modules/@prisma-kb/client'
 
 declare let newPrismaClient: NewPrismaClient<typeof PrismaClient>
 
@@ -38,7 +38,7 @@ testMatrix.setupTestSuite(
   },
   {
     optOut: {
-      from: ['cockroachdb', 'mongodb', 'mysql', 'sqlserver', 'sqlite'],
+      from: ['cockroachdb', 'mongodb', 'mysql', 'sqlserver', 'sqlite', 'kingbase-mysql', 'kingbase-oracle'],
       reason: 'warnOnce can only be tested one time per process',
     },
     skipDefaultClientInstance: true,

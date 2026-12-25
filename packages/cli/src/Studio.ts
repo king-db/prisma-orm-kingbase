@@ -1,5 +1,4 @@
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines'
 import {
   arg,
   Command,
@@ -14,6 +13,7 @@ import {
 } from '@prisma/internals'
 import { getSchemaPathAndPrint } from '@prisma/migrate'
 import { StudioServer } from '@prisma/studio-server'
+import { enginesVersion } from '@prisma-kb/engines'
 import getPort from 'get-port'
 import { bold, dim, red } from 'kleur/colors'
 import open from 'open'
@@ -24,7 +24,7 @@ import path from 'path'
 // See packages/client/tests/e2e/issues/studio-1128-spawn-enoent/_steps.ts
 const debug = Debug('prisma:cli:studio')
 
-const packageJson = require('../package.json') // eslint-disable-line @typescript-eslint/no-var-requires
+const packageJson = require('../package.json')
 
 export class Studio implements Command {
   public instance?: StudioServer
@@ -38,7 +38,7 @@ Browse your data with Prisma Studio
 
 ${bold('Usage')}
 
-  ${dim('$')} prisma studio [options]
+  ${dim('$')} prisma-kb studio [options]
 
 ${bold('Options')}
 
@@ -51,21 +51,21 @@ ${bold('Options')}
 ${bold('Examples')}
 
   Start Studio on the default port
-    ${dim('$')} prisma studio
+    ${dim('$')} prisma-kb studio
 
   Start Studio on a custom port
-    ${dim('$')} prisma studio --port 5555
+    ${dim('$')} prisma-kb studio --port 5555
 
   Start Studio in a specific browser
-    ${dim('$')} prisma studio --port 5555 --browser firefox
-    ${dim('$')} BROWSER=firefox prisma studio --port 5555
+    ${dim('$')} prisma-kb studio --port 5555 --browser firefox
+    ${dim('$')} BROWSER=firefox prisma-kb studio --port 5555
 
   Start Studio without opening in a browser
-    ${dim('$')} prisma studio --port 5555 --browser none
-    ${dim('$')} BROWSER=none prisma studio --port 5555
+    ${dim('$')} prisma-kb studio --port 5555 --browser none
+    ${dim('$')} BROWSER=none prisma-kb studio --port 5555
 
   Specify a schema
-    ${dim('$')} prisma studio --schema=./schema.prisma
+    ${dim('$')} prisma-kb studio --schema=./schema.prisma
 `)
 
   /**
@@ -120,7 +120,7 @@ ${bold('Examples')}
       staticAssetDir,
       prismaClient: {
         resolve: {
-          '@prisma/client': path.resolve(__dirname, '../prisma-client/index.js'),
+          '@prisma-kb/client': path.resolve(__dirname, '../prisma-client/index.js'),
         },
         directUrl: resolveUrl(getDirectUrl(config.datasources[0])),
       },

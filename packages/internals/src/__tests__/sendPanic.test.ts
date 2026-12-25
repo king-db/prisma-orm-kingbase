@@ -1,4 +1,4 @@
-import { enginesVersion } from '@prisma/engines'
+import { enginesVersion } from '@prisma-kb/engines'
 import fs from 'fs'
 
 import * as errorReportingUtils from '../errorReporting'

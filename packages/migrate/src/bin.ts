@@ -1,8 +1,8 @@
 #!/usr/bin/env tsx
 
 import Debug from '@prisma/debug'
-import { enginesVersion } from '@prisma/engines-version'
 import { handlePanic, HelpError, isError } from '@prisma/internals'
+import { enginesVersion } from '@prisma-kb/engines-version'
 import { bold, red } from 'kleur/colors'
 
 import { CLI } from './CLI'

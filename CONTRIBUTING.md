@@ -252,7 +252,7 @@ pnpm install
 pnpm prisma -v
 # 💡 In any successful setup `pnpm prisma -v` should return
 # prisma                  : 0.0.0
-# @prisma/client          : 0.0.0
+# @prisma-kb/client          : 0.0.0
 # ...
 
 pnpm prisma generate

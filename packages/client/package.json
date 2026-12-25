@@ -1,5 +1,5 @@
 {
-  "name": "@prisma/client",
+  "name": "@prisma-kb/client",
   "version": "0.0.0",
   "description": "Prisma Client is an auto-generated, type-safe and modern JavaScript/TypeScript ORM for Node.js that's tailored to your data. Supports PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server, SQLite & MongoDB databases.",
   "keywords": [
@@ -126,14 +126,14 @@
   "engines": {
     "node": ">=16.13"
   },
-  "homepage": "https://www.prisma.io",
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prisma/prisma.git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
     "directory": "packages/client"
   },
   "author": "Tim Suchanek <suchanek@prisma.io>",
-  "bugs": "https://github.com/prisma/prisma/issues",
+  "bugs": "https://github.com/king-db/prisma-orm-kingbase/issues",
   "scripts": {
     "dev": "DEV=true tsx helpers/build.ts",
     "build": "tsx helpers/build.ts",
@@ -198,8 +198,8 @@
     "@prisma/adapter-planetscale": "workspace:*",
     "@prisma/debug": "workspace:*",
     "@prisma/driver-adapter-utils": "workspace:*",
-    "@prisma/engines": "workspace:*",
-    "@prisma/engines-version": "5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2",
+    "@prisma-kb/engines": "workspace:*",
+    "@prisma-kb/engines-version": "workspace:*",
     "@prisma/fetch-engine": "workspace:*",
     "@prisma/generator-helper": "workspace:*",
     "@prisma/get-platform": "workspace:*",
@@ -270,10 +270,10 @@
     "zx": "7.2.3"
   },
   "peerDependencies": {
-    "prisma": "*"
+    "prisma-kb": "*"
   },
   "peerDependenciesMeta": {
-    "prisma": {
+    "prisma-kb": {
       "optional": true
     }
   },

@@ -3,7 +3,7 @@ import { faker } from '@faker-js/faker'
 import { createMemoryTest } from '../_utils/createMemoryTest'
 
 //@ts-ignore
-type PrismaModule = typeof import('./.generated/node_modules/@prisma/client')
+type PrismaModule = typeof import('./.generated/node_modules/@prisma-kb/client')
 
 void createMemoryTest({
   async prepare({ PrismaClient }: PrismaModule) {

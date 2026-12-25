@@ -4,7 +4,7 @@ import { datasourceToDatasourceOverwrite, serializeDatasources } from '../genera
 import { absolutizeRelativePath } from '../utils/resolveDatasources'
 
 const cwd = '/Users/tim/project/prisma'
-const outputDir = '/Users/tim/project/node_modules/@prisma/client/runtime'
+const outputDir = '/Users/tim/project/node_modules/@prisma-kb/client/runtime'
 
 test('absolutizeRelativePath', () => {
   expect(absolutizeRelativePath('file:db.db', cwd, outputDir)).toMatchInlineSnapshot(`"../../../../prisma/db.db"`)
@@ -19,7 +19,7 @@ test('absolutizeRelativePath', () => {
     `"../../../../../../../some/random/dir/db.db"`,
   )
   expect(
-    absolutizeRelativePath('file:/Users/tim/project/node_modules/@prisma/client/runtime', cwd, outputDir),
+    absolutizeRelativePath('file:/Users/tim/project/node_modules/@prisma-kb/client/runtime', cwd, outputDir),
   ).toMatchInlineSnapshot(`""`)
   expect(absolutizeRelativePath('file:../another-dir/db.db', cwd, outputDir)).toMatchInlineSnapshot(
     `"../../../../another-dir/db.db"`,

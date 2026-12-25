@@ -3,7 +3,7 @@ import { copycat } from '@snaplet/copycat'
 import { Providers } from '../../_utils/providers'
 import testMatrix from './_matrix'
 // @ts-ignore
-import type $ from './node_modules/@prisma/client'
+import type $ from './node_modules/@prisma-kb/client'
 
 declare let prisma: $.PrismaClient
 declare let Prisma: typeof $.Prisma
@@ -84,7 +84,6 @@ testMatrix.setupTestSuite(
       let affected: number
 
       if (isMySql) {
-        // eslint-disable-next-line prettier/prettier
         affected = await prisma.$executeRawUnsafe(`UPDATE User SET age = ? WHERE age >= ? AND age <= ?`, 65, 45, 60)
       } else if (provider === Providers.SQLSERVER) {
         affected = await prisma.$executeRawUnsafe(
