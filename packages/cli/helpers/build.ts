@@ -8,6 +8,10 @@ import type { BuildOptions } from '../../../helpers/compile/build'
 import { build } from '../../../helpers/compile/build'
 import { copyPrismaClient } from './copy-prisma-client'
 
+const buildDirectory = process.env.PRISMA_KB_RELEASE_DIR
+  ? path.join(process.env.PRISMA_KB_RELEASE_DIR, 'build')
+  : './build'
+
 /**
  * Manages the extra actions that are needed for the CLI to work
  */
@@ -19,36 +23,39 @@ const cliLifecyclePlugin: esbuild.Plugin = {
 
     build.onEnd(async () => {
       // we copy the contents from @prisma/studio to build
-      await copy(path.join(require.resolve('@prisma/studio/package.json'), '../dist'), './build/public', {
-        recursive: true,
-        overwrite: true,
-      })
+      await copy(
+        path.join(require.resolve('@prisma/studio/package.json'), '../dist'),
+        path.join(buildDirectory, 'public'),
+        {
+          recursive: true,
+          overwrite: true,
+        },
+      )
 
       // we copy the contents from checkpoint-client to build
       await fs.promises.copyFile(
         path.join(require.resolve('checkpoint-client/package.json'), '../dist/child.js'),
-        './build/child.js',
+        path.join(buildDirectory, 'child.js'),
       )
 
       // we copy the contents from xdg-open to build
-      await fs.promises.copyFile(path.join(require.resolve('open/package.json'), '../xdg-open'), './build/xdg-open')
+      await fs.promises.copyFile(
+        path.join(require.resolve('open/package.json'), '../xdg-open'),
+        path.join(buildDirectory, 'xdg-open'),
+      )
 
       // as a convention, we install all Prisma's Wasm modules in the internals package
       const wasmResolveDir = path.join(__dirname, '..', '..', 'internals', 'node_modules')
 
       // TODO: create a glob helper for this to import all the wasm modules having pattern /^@prisma\/.*-wasm$/
-      const prismaWasmFile = path.join(
-        wasmResolveDir,
-        '@prisma-kb',
-        'prisma-schema-wasm',
-        'src',
-        'prisma_schema_build_bg.wasm',
-      )
-      await fs.promises.copyFile(prismaWasmFile, './build/prisma_schema_build_bg.wasm')
+      const prismaWasmFile = process.env.PRISMA_KB_SCHEMA_WASM
+        ? path.join(process.env.PRISMA_KB_SCHEMA_WASM, 'src/prisma_schema_build_bg.wasm')
+        : path.join(wasmResolveDir, '@prisma-kb', 'prisma-schema-wasm', 'src', 'prisma_schema_build_bg.wasm')
+      await fs.promises.copyFile(prismaWasmFile, path.join(buildDirectory, 'prisma_schema_build_bg.wasm'))
 
-      await replaceFirstLine('./build/index.js', '#!/usr/bin/env node\n')
+      await replaceFirstLine(path.join(buildDirectory, 'index.js'), '#!/usr/bin/env node\n')
 
-      chmodX('./build/index.js')
+      chmodX(path.join(buildDirectory, 'index.js'))
     })
   },
 }
@@ -57,7 +64,7 @@ const cliLifecyclePlugin: esbuild.Plugin = {
 const cliBuildConfig: BuildOptions = {
   name: 'cli',
   entryPoints: ['src/bin.ts'],
-  outfile: 'build/index',
+  outfile: path.join(buildDirectory, 'index'),
   plugins: [cliLifecyclePlugin],
   bundle: true,
   external: ['fsevents'],

@@ -14,6 +14,11 @@ export async function getInstalledPrismaClientVersion(cwd: string = process.cwd(
  */
 async function getPrismaClientVersionFromNodeModules(cwd: string = process.cwd()): Promise<string | null> {
   try {
+    const unifiedPath = requireResolveFrom('prisma-kb/package.json', cwd)
+    if (unifiedPath) {
+      const unified = JSON.parse(await fs.promises.readFile(unifiedPath, 'utf8'))
+      if (unified.prisma?.unifiedPackage === true) return unified.version ?? null
+    }
     const pkgJsonPath = requireResolveFrom('@prisma-kb/client/package.json', cwd)
 
     if (!pkgJsonPath) {

@@ -1,3 +1,5 @@
+import path from 'path'
+
 import type { BuildOptions } from '../../../helpers/compile/build'
 import { build } from '../../../helpers/compile/build'
 
@@ -27,4 +29,11 @@ const defaultBuildConfig: BuildOptions = {
   bundle: true,
 }
 
-void build([postinstallBuildConfig, localinstallBuildConfig, defaultBuildConfig])
+void build(
+  [postinstallBuildConfig, localinstallBuildConfig, defaultBuildConfig].map((config) => ({
+    ...config,
+    outfile: process.env.PRISMA_KB_RELEASE_DIR
+      ? path.join(process.env.PRISMA_KB_RELEASE_DIR, 'engines', config.outfile!)
+      : config.outfile,
+  })),
+)

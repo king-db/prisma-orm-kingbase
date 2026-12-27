@@ -27,7 +27,7 @@
 
 ## KingbaseES（KB）适配
 
-本仓库基于 Prisma ORM 5.22.0，接入金仓 KingbaseES MySQL、Oracle 两种兼容模式。应用使用 `prisma-kb` CLI 和 `@prisma-kb/client`；下方保留的上游文档使用官方包名。
+本仓库基于 Prisma ORM 5.22.0，接入金仓 KingbaseES MySQL、Oracle 两种兼容模式。对外发布一个 `prisma-kb` 包，包含 CLI、Client 和引擎下载逻辑；下方保留的上游文档使用官方包名。
 
 | 数据库模式      | Prisma provider   | 已验证环境      |
 | --------------- | ----------------- | --------------- |
@@ -46,11 +46,11 @@ V5 通过原生 Rust Query Engine 执行查询，默认加载 Node-API 查询引
 mkdir hello-prisma5-kes
 cd hello-prisma5-kes
 npm init -y
-npm install @prisma-kb/client@legacy5
-npm install --save-dev prisma-kb@legacy5 typescript tsx @types/node
+npm install prisma-kb@legacy5
+npm install --save-dev typescript tsx @types/node
 ```
 
-`legacy5` 为 V5 发行标签。`prisma-kb` 的 `latest` 当前用于 V7，安装 V5 时须指定 `legacy5`，或给 CLI、Client 指定相同的 V5 发行版本。原生引擎包由 CLI 依赖安装，无需应用单独安装。安装和生成客户端需要访问 npm 及当前平台的引擎下载镜像。
+本节适用于合包后的 V5 版本（从 `5.22.0-kb.2` 开始，需维护者先发布）。`legacy5` 为 V5 发行标签，`latest` 用于 V7；安装 V5 时须指定 `legacy5` 或具体 V5 版本。CLI 与 Client 均包含在同一个包中，安装和生成客户端需要访问 npm 及当前平台的引擎下载镜像。
 
 #### 2. 初始化并配置连接
 
@@ -113,7 +113,7 @@ npx prisma-kb generate
 在项目根目录创建 `script.ts`：
 
 ```ts
-import { PrismaClient } from '@prisma-kb/client'
+import { PrismaClient } from 'prisma-kb'
 
 const prisma = new PrismaClient()
 
@@ -199,17 +199,30 @@ V5 用 `--provider` 选择原生引擎测试矩阵，没有 V7 的 `js_kb_mysql`
 
 ### 打包和发布维护
 
-V5 保留分包结构，CLI 和 Client 分别为 `prisma-kb`、`@prisma-kb/client`，配套原生引擎包为 `@prisma-kb/engines`、`@prisma-kb/engines-version`。维护时为这些包准备一致的发行版本，并使用 `legacy5` 标签，与 V7 的 `latest` 分开。
+本仓库只发布 `prisma-kb` 一个 npm 包。内部工作区保留开发和回归测试所需结构，打包时合入 Client、CLI、生成器、运行时及引擎下载模块，用户无需安装其他 `@prisma-kb/*` 包。
 
 配套源码构建和引擎打包说明见 [V5 金仓引擎仓库](https://github.com/king-db/prisma-engines-kingbase/tree/5.22.0_kingbase)。更新顺序为：
 
 1. 提交引擎源码，从该提交构建所需平台的 Schema Engine、Query Engine 和 Node-API 查询引擎库，上传引擎镜像并验证下载与校验文件。
-2. 若 Schema Wasm 有变化，构建并发布新的 `@prisma-kb/prisma-schema-wasm`，更新框架的两处构建依赖和 lockfile。
+2. 若 Schema Wasm 有变化，在引擎仓库发布新的 5.x `@prisma-kb/engine-bundle`（`legacy5` 标签），更新本仓库 `scripts/kb/release-config.json` 的 `engineBundleVersion`。发布构建会独立安装该版本，作为 CLI 模型校验和生成使用的 Wasm；无变化时可复用已发布版本。
 3. 更新 `packages/engines-version/package.json` 中的 `prisma.enginesVersion`，与已上传原生引擎的提交保持一致，再构建和回归验证框架。
-4. 准备发行包时，为 KES 包填写发行版本，将内部 `workspace:*` 依赖解析为对应发行版本；仍依赖官方 npm 的模块保留匹配的 Prisma 5 版本。工作区 `0.0.0` 不作为正式发行版本。
-5. 在独立项目安装待发布的本地压缩包，验证 CLI、客户端生成和实际查询，再按依赖顺序发布版本包、引擎包、Client 和 CLI，标签使用 `legacy5`。
+4. 提交待发布源码，设置未发布过的 V5 发行版本，执行统一发布命令：
 
-根目录的 `publish-all`、`publish-all-dryrun` 仍是上游多包发布脚本入口，依赖原有 CI 环境和发行版本准备流程；当前 V5 未接入 V7 的单包发布流程。源码修改和 PR 合并不会自动更新已安装的 npm 包及配套原生引擎。
+   ```sh
+   RELEASE_VERSION=5.22.0-kb.2 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all
+   ```
+
+命令先按 lockfile 安装依赖，再构建、打包，在隔离项目安装并检查 CLI、默认及自定义客户端生成、CJS/ESM 与 TypedSQL 导入、TypeScript 及安装后自动生成，全部通过后发布同一个压缩包。发布需要 npm 发布权限，以及对应原生引擎镜像的下载访问权限。
+
+需要单独执行某个步骤时：
+
+```sh
+RELEASE_VERSION=5.22.0-kb.2 pnpm run pack:kb
+RELEASE_VERSION=5.22.0-kb.2 pnpm run test:kb-package
+RELEASE_VERSION=5.22.0-kb.2 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all-dryrun
+```
+
+产物为 `dist/prisma-kb-<版本>.tgz`。发布前按本次修改运行相关实库回归；隔离安装校验不替代数据库功能测试。开发联调可设置 `PRISMA_KB_ENGINE_BUNDLE` 指向已解压的本地引擎 npm 包目录；正式发布要求引擎包内的 Wasm 为 release 构建。工作区的 `0.0.0` 不作为发行版本，统一发布命令也不会上传原生引擎。
 
 ---
 

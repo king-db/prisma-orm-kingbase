@@ -14,6 +14,7 @@ import { pipe } from '../blaze/pipe'
 import { transduce } from '../blaze/transduce'
 import { depCheckPlugin } from './plugins/depCheckPlugin'
 import { fixImportsPlugin } from './plugins/fixImportsPlugin'
+import { kbReleasePlugin } from './plugins/kbReleasePlugin'
 import { onErrorPlugin } from './plugins/onErrorPlugin'
 import { resolvePathsPlugin } from './plugins/resolvePathsPlugin'
 import { tscPlugin } from './plugins/tscPlugin'
@@ -52,6 +53,7 @@ const applyDefaults = (options: BuildOptions): BuildOptions => ({
   outfile: options.outfile ? getOutFile(options) : undefined,
   outdir: options.outfile ? undefined : getOutDir(options),
   plugins: [
+    ...(process.env.PRISMA_KB_RELEASE_VERSION ? [kbReleasePlugin(process.env.PRISMA_KB_RELEASE_VERSION)] : []),
     ...(options.plugins ?? []),
     resolvePathsPlugin,
     fixImportsPlugin,
