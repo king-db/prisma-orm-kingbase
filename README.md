@@ -50,7 +50,7 @@ npm install prisma-kb@legacy5
 npm install --save-dev typescript tsx @types/node
 ```
 
-本节适用于合包后的 V5 版本（从 `5.22.0-kb.2` 开始，需维护者先发布）。`legacy5` 为 V5 发行标签，`latest` 用于 V7；安装 V5 时须指定 `legacy5` 或具体 V5 版本。CLI 与 Client 均包含在同一个包中，安装和生成客户端需要访问 npm 及当前平台的引擎下载镜像。
+本节适用于合包后的 V5 版本（从 `5.22.0-kb.10` 开始，需维护者先发布）。`legacy5` 为 V5 发行标签，`latest` 用于 V7；安装 V5 时须指定 `legacy5` 或具体 V5 版本。CLI 与 Client 均包含在同一个包中，安装和生成客户端需要访问 npm 及当前平台的引擎下载镜像。
 
 #### 2. 初始化并配置连接
 
@@ -209,7 +209,7 @@ V5 用 `--provider` 选择原生引擎测试矩阵，没有 V7 的 `js_kb_mysql`
 4. 提交待发布源码，设置未发布过的 V5 发行版本，执行统一发布命令：
 
    ```sh
-   RELEASE_VERSION=5.22.0-kb.2 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all
+   RELEASE_VERSION=5.22.0-kb.10 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all
    ```
 
 命令先按 lockfile 安装依赖，再构建、打包，在隔离项目安装并检查 CLI、默认及自定义客户端生成、CJS/ESM 与 TypedSQL 导入、TypeScript 及安装后自动生成，全部通过后发布同一个压缩包。发布需要 npm 发布权限，以及对应原生引擎镜像的下载访问权限。
@@ -217,9 +217,9 @@ V5 用 `--provider` 选择原生引擎测试矩阵，没有 V7 的 `js_kb_mysql`
 需要单独执行某个步骤时：
 
 ```sh
-RELEASE_VERSION=5.22.0-kb.2 pnpm run pack:kb
-RELEASE_VERSION=5.22.0-kb.2 pnpm run test:kb-package
-RELEASE_VERSION=5.22.0-kb.2 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all-dryrun
+RELEASE_VERSION=5.22.0-kb.10 pnpm run pack:kb
+RELEASE_VERSION=5.22.0-kb.10 pnpm run test:kb-package
+RELEASE_VERSION=5.22.0-kb.10 CUSTOM_DIST_TAG=legacy5 pnpm run publish-all-dryrun
 ```
 
 产物为 `dist/prisma-kb-<版本>.tgz`。发布前按本次修改运行相关实库回归；隔离安装校验不替代数据库功能测试。开发联调可设置 `PRISMA_KB_ENGINE_BUNDLE` 指向已解压的本地引擎 npm 包目录；正式发布要求引擎包内的 Wasm 为 release 构建。工作区的 `0.0.0` 不作为发行版本，统一发布命令也不会上传原生引擎。
