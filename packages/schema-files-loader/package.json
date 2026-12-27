@@ -22,7 +22,7 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@prisma-kb/engine-bundle": "7.10.0-kb.7",
+    "@prisma-kb/engine-bundle": "7.10.0-kb.10",
     "fs-extra": "11.3.0"
   }
 }

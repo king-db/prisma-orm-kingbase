@@ -712,8 +712,8 @@ importers:
         specifier: workspace:*
         version: link:../adapter-kb
       '@prisma-kb/engine-bundle':
-        specifier: 7.10.0-kb.7
-        version: 7.10.0-kb.7
+        specifier: 7.10.0-kb.10
+        version: 7.10.0-kb.10
       '@prisma-kb/engines':
         specifier: workspace:*
         version: link:../engines
@@ -1390,8 +1390,8 @@ importers:
   packages/get-dmmf:
     dependencies:
       '@prisma-kb/engine-bundle':
-        specifier: 7.10.0-kb.7
-        version: 7.10.0-kb.7
+        specifier: 7.10.0-kb.10
+        version: 7.10.0-kb.10
       '@prisma/debug':
         specifier: workspace:*
         version: link:../debug
@@ -1558,8 +1558,8 @@ importers:
   packages/internals:
     dependencies:
       '@prisma-kb/engine-bundle':
-        specifier: 7.10.0-kb.7
-        version: 7.10.0-kb.7
+        specifier: 7.10.0-kb.10
+        version: 7.10.0-kb.10
       '@prisma-kb/engines':
         specifier: workspace:*
         version: link:../engines
@@ -1900,8 +1900,8 @@ importers:
   packages/schema-files-loader:
     dependencies:
       '@prisma-kb/engine-bundle':
-        specifier: 7.10.0-kb.7
-        version: 7.10.0-kb.7
+        specifier: 7.10.0-kb.10
+        version: 7.10.0-kb.10
       fs-extra:
         specifier: 11.3.0
         version: 11.3.0
@@ -3858,8 +3858,8 @@ packages:
     peerDependencies:
       prettier: '*'
 
-  '@prisma-kb/engine-bundle@7.10.0-kb.7':
-    resolution: {integrity: sha512-Phqy4IXGNR/QfA9mgw/n4tJzlUtUXrEGdev0HcW35dQ1eKX2OmZNFpWCvh2A/ymE9LO+3RG6Bt33ezmHwV6K9w==}
+  '@prisma-kb/engine-bundle@7.10.0-kb.10':
+    resolution: {integrity: sha512-Edv1dwCb0CpJZzbM5Kn24ALq7GQApCjfO6Ijwj1uM36DPkb8XvLH8rVXAd7XzWJc+uaLa/9Q2/kup6s5Paq8IQ==}
 
   '@prisma/client-runtime-utils@7.10.0':
     resolution: {integrity: sha512-cnCy7lUV8/CctgKVEmqAbSLAmwqJdE/qAlqTBk/0NDk59zEb2cZ0M0M0E4vVPnqbSEYudRroQDvOWfUZH6RIfw==}
@@ -10858,7 +10858,7 @@ snapshots:
       make-synchronized: 0.4.2
       prettier: 3.5.3
 
-  '@prisma-kb/engine-bundle@7.10.0-kb.7': {}
+  '@prisma-kb/engine-bundle@7.10.0-kb.10': {}
 
   '@prisma/client-runtime-utils@7.10.0': {}
 
