@@ -43,3 +43,5 @@ junit.xml
 package.copy.json
 
 *.tgz
+
+/record/kingbase-work-conventions.md

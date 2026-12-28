@@ -208,7 +208,7 @@
     "@prisma/migrate": "workspace:*",
     "@prisma/param-graph": "workspace:*",
     "@prisma/param-graph-builder": "workspace:*",
-    "@prisma-kb/engine-bundle": "7.10.0-kb.7",
+    "@prisma-kb/engine-bundle": "7.10.0-kb.10",
     "@prisma-kb/query-plan-executor": "workspace:*",
     "@prisma/sqlcommenter": "workspace:*",
     "@prisma/sqlcommenter-trace-context": "workspace:*",
