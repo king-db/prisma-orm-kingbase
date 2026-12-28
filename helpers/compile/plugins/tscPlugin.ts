@@ -38,7 +38,7 @@ function bundleTypeDefinitions(filename: string, outfile: string, externals: str
       },
       dtsRollup: {
         enabled: true,
-        untrimmedFilePath: path.join(process.cwd(), `${outfile}.d.ts`),
+        untrimmedFilePath: path.resolve(process.cwd(), `${outfile}.d.ts`),
       },
       tsdocMetadata: {
         enabled: false,

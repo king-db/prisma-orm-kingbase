@@ -6,7 +6,7 @@
   "types": "index.d.ts",
   "license": "Apache-2.0",
   "prisma": {
-    "enginesVersion": "f8ca3ab045f493a5dcacd3f8617e437341e2c8e8"
+    "enginesVersion": "42707b54ee153dd807b8a2fb81887a01d21ceaae"
   },
   "files": [
     "index.js",

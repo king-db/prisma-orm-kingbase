@@ -1,6 +1,7 @@
 {
   "private": true,
   "name": "dev-env",
+  "packageManager": "pnpm@8.15.5",
   "triggerEmptyDevReleaseByIncrementingThisNumber": 0,
   "license": "Apache-2.0",
   "engines": {
@@ -10,8 +11,10 @@
   "scripts": {
     "build": "pnpm -r build",
     "watch": "pnpm -r run dev && WATCH=true pnpm -r --parallel --stream run dev",
-    "publish-all-dryrun": "tsx scripts/ci/publish.ts --publish --dry-run",
-    "publish-all": "tsx scripts/ci/publish.ts --publish",
+    "pack:kb": "node scripts/kb/pack.mjs",
+    "test:kb-package": "node scripts/kb/verify.mjs",
+    "publish-all-dryrun": "pnpm install --frozen-lockfile && node scripts/kb/pack.mjs --dry-run",
+    "publish-all": "pnpm install --frozen-lockfile && node scripts/kb/pack.mjs --publish",
     "bump-engines": "tsx scripts/bump-engines.ts",
     "test": "dotenv -e ../../.db.env -- tsx scripts/ci/publish.ts --test",
     "status": "tsx scripts/ci/publish.ts --status",

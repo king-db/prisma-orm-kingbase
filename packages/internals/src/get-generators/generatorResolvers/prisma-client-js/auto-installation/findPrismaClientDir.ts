@@ -15,6 +15,10 @@ const realPath = fs.promises.realpath
 export async function findPrismaClientDir(baseDir: string) {
   const resolveOpts = { basedir: baseDir, preserveSymlinks: true }
   const CLIDir = await resolvePkg('prisma-kb', resolveOpts)
+  if (CLIDir) {
+    const cliPackage = JSON.parse(await fs.promises.readFile(path.join(CLIDir, 'package.json'), 'utf8'))
+    if (cliPackage.prisma?.unifiedPackage === true) return realPath(CLIDir)
+  }
   const clientDir = await resolvePkg('@prisma-kb/client', resolveOpts)
   const resolvedClientDir = clientDir && (await realPath(clientDir))
 

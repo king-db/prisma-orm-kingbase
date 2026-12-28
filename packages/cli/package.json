@@ -1,5 +1,5 @@
 {
-  "version": "0.0.0",
+  "version": "5.22.0-kb.10",
   "name": "prisma-kb",
   "description": "Prisma v5 CLI distribution with Kingbase MySQL and Kingbase Oracle support.",
   "keywords": [

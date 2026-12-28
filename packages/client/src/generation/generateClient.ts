@@ -353,6 +353,9 @@ function getTypedSqlRuntimeBase(runtimeBase: string) {
 
 // TODO: explore why we have a special case for excluding pnpm
 async function getDefaultOutdir(outputDir: string): Promise<string> {
+  if (clientPkg.name === 'prisma-kb' && path.basename(outputDir) === 'prisma-kb') {
+    return path.join(outputDir, '../.prisma/client')
+  }
   if (outputDir.endsWith('node_modules/@prisma-kb/client')) {
     return path.join(outputDir, '../../.prisma/client')
   }
@@ -640,7 +643,7 @@ async function getGenerationDirs({
   testMode,
 }: GenerateClientOptions) {
   const isCustomOutput = generator.isCustomOutput === true
-  let userRuntimeImport = isCustomOutput ? './runtime' : '@prisma-kb/client/runtime'
+  let userRuntimeImport = isCustomOutput ? './runtime' : `${clientPkg.name}/runtime`
   let userOutputDir = isCustomOutput ? outputDir : await getDefaultOutdir(outputDir)
 
   if (testMode && runtimeBase) {
@@ -695,7 +698,7 @@ async function verifyOutputDirectory(directory: string, datamodel: string, schem
 
     message.push('')
     message.push("You won't need to change your imports.")
-    message.push('Imports from `@prisma-kb/client` will be automatically forwarded to `.prisma/client`')
+    message.push(`Imports from \`${clientPkg.name}\` will be automatically forwarded to \`.prisma/client\``)
     const error = new Error(message.join('\n'))
     throw error
   }

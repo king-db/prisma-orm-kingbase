@@ -12,7 +12,8 @@ const wasmEngineDir = path.dirname(require.resolve('@prisma/query-engine-wasm/pa
 const fillPluginDir = path.join('..', '..', 'helpers', 'compile', 'plugins', 'fill-plugin')
 const functionPolyfillPath = path.join(fillPluginDir, 'fillers', 'function.ts')
 const weakrefPolyfillPath = path.join(fillPluginDir, 'fillers', 'weakref.ts')
-const runtimeDir = path.resolve(__dirname, '..', 'runtime')
+const releaseDirectory = process.env.PRISMA_KB_RELEASE_DIR
+const runtimeDir = releaseDirectory ? path.join(releaseDirectory, 'runtime') : path.resolve(__dirname, '..', 'runtime')
 
 const DRIVER_ADAPTER_SUPPORTED_PROVIDERS = ['postgresql', 'sqlite', 'mysql'] as const
 
@@ -205,20 +206,25 @@ function writeDtsRexport(fileName: string) {
   fs.writeFileSync(path.join(runtimeDir, fileName), 'export * from "./library"\n')
 }
 
-void build([
-  generatorBuildConfig,
-  nodeRuntimeBuildConfig(ClientEngineType.Binary),
-  nodeRuntimeBuildConfig(ClientEngineType.Library),
-  browserBuildConfig,
-  edgeRuntimeBuildConfig,
-  edgeEsmRuntimeBuildConfig,
-  wasmRuntimeBuildConfig,
-  wasmBindgenRuntimeConfig('postgresql'),
-  wasmBindgenRuntimeConfig('mysql'),
-  wasmBindgenRuntimeConfig('sqlite'),
-  defaultIndexConfig,
-  reactNativeBuildConfig,
-  accelerateContractBuildConfig,
-]).then(() => {
+void build(
+  [
+    generatorBuildConfig,
+    nodeRuntimeBuildConfig(ClientEngineType.Binary),
+    nodeRuntimeBuildConfig(ClientEngineType.Library),
+    browserBuildConfig,
+    edgeRuntimeBuildConfig,
+    edgeEsmRuntimeBuildConfig,
+    wasmRuntimeBuildConfig,
+    wasmBindgenRuntimeConfig('postgresql'),
+    wasmBindgenRuntimeConfig('mysql'),
+    wasmBindgenRuntimeConfig('sqlite'),
+    defaultIndexConfig,
+    reactNativeBuildConfig,
+    ...(releaseDirectory ? [] : [accelerateContractBuildConfig]),
+  ].map((config) => ({
+    ...config,
+    outfile: releaseDirectory ? path.join(releaseDirectory, config.outfile!) : config.outfile,
+  })),
+).then(() => {
   writeDtsRexport('binary.d.ts')
 })
